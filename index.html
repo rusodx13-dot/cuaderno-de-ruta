@@ -1,0 +1,1686 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Cuaderno de Ruta</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;font-family:system-ui,'Segoe UI',sans-serif;background:#EEF0F2;color:#16212B}
+.wrap{max-width:1240px;margin:0 auto;padding:24px 20px 48px;display:flex;flex-direction:column;gap:18px}
+h1{margin:0;font-size:30px;text-transform:uppercase;letter-spacing:.02em}
+h2{margin:0;font-size:18px;text-transform:uppercase}
+.sub{color:#4B5865;font-size:15px}
+.top{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:12px}
+.tabs{display:flex;flex-wrap:wrap;gap:6px}
+.tabs button{height:44px;padding:0 18px;border-radius:6px;border:1px solid #B8C0C8;background:#fff;color:#16212B;font-size:15px;font-weight:600;cursor:pointer}
+.tabs button.on{background:#16212B;color:#fff;border-color:#16212B}
+.card{background:#fff;border:1px solid #D5DADF;border-radius:8px;padding:16px;display:flex;flex-direction:column;gap:12px}
+.fields{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px}
+.fields div{display:flex;flex-direction:column;gap:4px}
+label{font-size:13px;font-weight:600}
+input,select{height:44px;padding:0 10px;border:1px solid #B8C0C8;border-radius:6px;font-size:16px;background:#fff;font-family:inherit;width:100%}
+input:focus,select:focus,button:focus-visible{outline:2px solid #B45309;outline-offset:1px}
+.add{height:44px;padding:0 22px;border:0;border-radius:6px;background:#B45309;color:#fff;font-size:16px;font-weight:700;cursor:pointer}
+.row{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:12px}
+.tbl{background:#fff;border:1px solid #D5DADF;border-radius:8px;overflow-x:auto}
+table{border-collapse:collapse;width:100%;min-width:640px}
+th{background:#16212B;color:#fff;font-size:13px;text-transform:uppercase;letter-spacing:.04em;text-align:left;padding:12px 14px}
+td{padding:11px 14px;border-top:1px solid #E3E7EA;font-size:15px}
+tfoot td{border-top:2px solid #16212B;font-weight:700}
+.num{text-align:right}
+.mini{height:36px;padding:0 12px;border:1px solid #B8C0C8;border-radius:6px;background:#fff;font-weight:600;cursor:pointer}
+.del{color:#9F1D1D}
+.ok{background:#DCFCE7;color:#14532D;border-color:#166534}
+.pend{background:#FEF3C7;color:#78350F;border-color:#92400E}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:12px}
+.kpi{background:#fff;border:1px solid #D5DADF;border-radius:8px;padding:16px;display:flex;flex-direction:column;gap:6px}
+.kpi b{font-size:28px}
+.kpi span{font-size:13px;color:#4B5865}
+.empty{padding:22px 14px;color:#4B5865}
+.foot{font-size:13px;color:#4B5865}
+#pat{width:130px;font-weight:600}
+</style>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600;700&family=Barlow+Condensed:wght@600;700&display=swap" rel="stylesheet">
+<style>
+:root{--ink:#14202B;--mut:#5A6773;--line:#E1E5E9;--amber:#B45309;--amber2:#F59E0B;--navy:#14202B;--navy2:#22313F}
+body{font-family:'Barlow','Segoe UI',system-ui,sans-serif;background:#F1F3F5}
+.hero{background:linear-gradient(135deg,var(--navy),var(--navy2));color:#fff;position:relative}
+.hero:after{content:"";position:absolute;left:0;right:0;bottom:0;height:6px;background:repeating-linear-gradient(135deg,var(--amber2) 0 18px,var(--navy) 18px 36px)}
+.hero .in{max-width:1240px;margin:0 auto;padding:26px 20px 34px;display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:16px}
+.brand{display:flex;align-items:center;gap:16px}
+.logo{width:56px;height:56px;border-radius:14px;background:var(--amber2);color:var(--navy);display:grid;place-items:center;flex:none}
+h1{font-family:'Barlow Condensed',sans-serif;font-size:34px;line-height:1.05;letter-spacing:.04em}
+.hero .sub{color:#B8C4CF}
+.plate{display:flex;align-items:center;gap:10px;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.18);border-radius:10px;padding:8px 12px}
+.plate label{color:#B8C4CF;font-size:12px;text-transform:uppercase;letter-spacing:.08em}
+#pat{width:140px;height:40px;text-align:center;font-family:'Barlow Condensed',sans-serif;font-size:22px;letter-spacing:.12em;text-transform:uppercase;border:2px solid var(--ink);background:#fff;color:var(--ink)}
+.wrap{padding-top:20px}
+.tabs button{border-radius:999px;padding:0 20px;font-family:inherit;transition:.15s}
+.tabs button:hover{border-color:var(--amber);color:var(--amber)}
+.tabs button.on{background:var(--amber);border-color:var(--amber);color:#fff;box-shadow:0 4px 12px rgba(180,83,9,.3)}
+h2{font-family:'Barlow Condensed',sans-serif;font-size:21px;letter-spacing:.05em}
+.card,.tbl,.kpi{border-radius:14px;border:1px solid var(--line);box-shadow:0 1px 2px rgba(20,32,43,.05),0 8px 24px rgba(20,32,43,.05)}
+.card{padding:20px}
+label{font-size:12px;color:var(--mut);text-transform:uppercase;letter-spacing:.06em;font-weight:700}
+input,select{height:46px;border:1.5px solid #CBD2D9;border-radius:8px;background:#FAFBFC;font-family:inherit;transition:.15s}
+input:focus,select:focus{outline:none;border-color:var(--amber);background:#fff;box-shadow:0 0 0 3px rgba(245,158,11,.25)}
+.add{height:46px;border-radius:8px;background:var(--amber);font-family:inherit;box-shadow:0 4px 12px rgba(180,83,9,.3);transition:.15s}
+.add:hover{background:#92400E;transform:translateY(-1px)}
+#prev{font-size:17px;color:var(--mut)}#prev b{color:var(--amber);font-size:24px;font-family:'Barlow Condensed',sans-serif}
+th{font-size:12px;letter-spacing:.08em;padding:14px;font-weight:600}
+tbody tr:nth-child(even){background:#F8F9FA}
+tbody tr:hover{background:#FFF7E6}
+tfoot td{background:#F1F3F5;border-top-color:var(--navy);font-size:16px}
+.mini{border-radius:999px;padding:0 14px;font-family:inherit;font-size:14px}
+.del:hover{background:#FEE2E2;border-color:#FCA5A5}
+.ok{border-color:#86EFAC}.pend{border-color:#FCD34D}
+.kpis{grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:14px}
+.kpi{padding:20px;background:#fff}
+.kpi i{display:block;width:34px;height:6px;border-radius:3px;margin-bottom:6px}
+.kpi b{font-family:'Barlow Condensed',sans-serif;font-size:38px;line-height:1.05}
+.kpi.big{background:var(--navy);color:#fff;border-color:var(--navy)}
+.kpi.big label,.kpi.big span{color:#B8C4CF}
+.kpi b span{font-size:1em}
+.kpi.big b{height:40px;line-height:40px;white-space:nowrap}.kpi.big b span{font-size:48px;line-height:40px}
+.empty{text-align:center;padding:28px 14px}
+#pf{width:160px;height:40px;font-weight:600;background:#fff;color:var(--ink)}.plate #pat{width:130px;height:40px;font-size:16px;letter-spacing:.06em}tbody tr.editing{background:#FEF3C7!important;box-shadow:inset 4px 0 0 var(--amber)}.acts{white-space:nowrap}.card.editing-card{border-color:var(--amber2);box-shadow:0 0 0 3px rgba(245,158,11,.25)}
+#padd,#pdel{height:40px}
+.mrow{display:flex;align-items:center;gap:8px;margin-bottom:14px;flex-wrap:wrap}.mrow label{margin-right:4px}.mrow select{width:230px;height:42px;font-weight:600}.mrow .mini{height:42px;width:42px;padding:0;font-size:22px;line-height:1}.mrow .mini:disabled{opacity:.4;cursor:default}
+.sueldo{margin-top:12px;background:linear-gradient(135deg,#FFF7E6,#fff);border-color:#F5C26B}.sueldo .top2{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:flex-end;gap:12px}.sueldo .big2{font-family:'Barlow Condensed',sans-serif;font-size:46px;line-height:1;color:var(--amber)}.steps{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px}.step{background:#fff;border:1px solid var(--line);border-radius:10px;padding:10px 12px;display:flex;flex-direction:column;gap:2px}.step label{font-size:11px}.step b{font-size:19px}.step.fin{background:var(--navy);border-color:var(--navy);color:#fff}.step.fin label{color:#B8C4CF}#pdel{background:#fff}.confirm{background:#FEF2F2;border:1px solid #FCA5A5;border-radius:12px;padding:14px 16px;display:flex;flex-wrap:wrap;align-items:center;gap:12px;color:#7F1D1D}.confirm .mini{height:40px}.confirm .yes{background:#9F1D1D;color:#fff;border-color:#9F1D1D}
+@media(max-width:640px){h1{font-size:26px}.logo{width:46px;height:46px}}
+</style>
+<style>
+.badge{display:inline-block;padding:2px 9px;border-radius:999px;font-size:12px;font-weight:700;white-space:nowrap}
+.b-ok{background:#DCFCE7;color:#14532D}.b-warn{background:#FEF3C7;color:#78350F}.b-bad{background:#FEE2E2;color:#7F1D1D}.b-mut{background:#E8ECEF;color:#4B5865}
+td.num,th.num{white-space:nowrap}
+td small{color:var(--mut);font-size:12px}
+.alerts{display:flex;flex-direction:column;gap:8px;margin-bottom:12px}
+.alert{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px;padding:10px 14px;border-radius:12px;border:1px solid;font-size:15px}
+.alert .mini{height:34px;white-space:nowrap}
+.a-bad{background:#FEF2F2;border-color:#FCA5A5;color:#7F1D1D}.a-warn{background:#FFFBEB;border-color:#FCD34D;color:#78350F}.a-info{background:#EFF6FF;border-color:#BFDBFE;color:#1E3A8A}
+.warnbox{background:#FFFBEB;border:1px solid #FCD34D;color:#78350F;border-radius:10px;padding:10px 14px;font-size:15px}.warnbox ul{margin:6px 0 6px 18px;padding:0}
+.filemsg{font-size:14px;color:var(--mut);padding:10px 0}.filemsg a{color:var(--amber);font-weight:700}
+.clip{display:inline-flex;align-items:center;text-decoration:none;color:var(--ink);font-size:13px}
+.chips{display:flex;flex-wrap:wrap;gap:8px}.chip{display:inline-flex;align-items:center;gap:6px;background:#fff;border:1px solid #CBD2D9;border-radius:999px;padding:4px 6px 4px 14px;font-weight:600}
+.chip .x{border:0;background:#EEF0F2;border-radius:50%;width:26px;height:26px;cursor:pointer;color:#9F1D1D}
+.mrow input{width:240px;height:42px}
+.mrow input[type=file]{width:auto;height:auto;padding:8px;font-size:14px}
+.chart{--s1:#2a78d6;--s2:#eb6834;--s3:#1baf7a}
+.chart svg{width:100%;height:auto;display:block}
+.legend{display:flex;flex-wrap:wrap;gap:16px;font-size:14px;color:var(--ink)}.legend i{display:inline-block;width:12px;height:12px;border-radius:3px;margin-right:6px;vertical-align:-1px}.legend i.ln{height:3px;width:16px;vertical-align:3px;border-radius:2px}
+.chart .gl{stroke:#E1E5E9;stroke-width:1}.chart .ax0{stroke:#8793A0;stroke-width:1.5}
+.chart .tx{fill:#5A6773;font-size:12px}.chart .tx2{fill:#14202B;font-size:12px;font-weight:700}
+.chart .hl{fill:transparent}.chart .grp:hover .hl{fill:rgba(20,32,43,.06)}
+details.dv summary{cursor:pointer;font-weight:700;color:var(--amber);padding:4px 0}
+.card h2+.sub{margin-top:-6px}
+@media(max-width:640px){.tabs button{padding:0 14px;height:40px}.mrow select,.mrow input{width:100%}.big2{font-size:38px!important}}
+</style>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+
+<style>
+#rcb{display:none;position:fixed;inset:0;z-index:50;background:rgba(20,32,43,.55);overflow:auto;padding:16px}
+.rc-bar{max-width:760px;margin:0 auto 10px;display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.rc-hint{font-size:13px;color:#fff;flex:1 1 100%}
+.rc-paper{max-width:760px;margin:0 auto;background:#fff;color:#111;padding:28px 32px;border-radius:6px;font-family:Arial,sans-serif}
+.rc-paper h1{font-family:Arial,sans-serif;font-size:22px;margin:0 0 6px;letter-spacing:0;text-transform:none}
+.rc-meta{font-size:14px;margin-bottom:12px}
+.rc-t{width:100%;min-width:0;border-collapse:collapse}
+.rc-t th{background:none;color:#111;border-bottom:1px solid #999;text-align:left;padding:14px 4px 4px;font-size:13px;letter-spacing:.05em;text-transform:uppercase}
+.rc-t td{padding:5px 4px;border:0;border-bottom:1px solid #eee;font-size:14px}
+.rc-t td.n{text-align:right;white-space:nowrap}
+.rc-t tr.rc-s td{font-size:12px;color:#555;padding-left:22px}
+.rc-t tr.rc-tot td{font-weight:700;font-size:16px;border-top:2px solid #111}
+.rc-t tbody tr:nth-child(even),.rc-t tbody tr:hover{background:none}
+.rc-firma{display:flex;gap:40px;margin-top:70px}.rc-firma div{flex:1;border-top:1px solid #111;text-align:center;padding-top:6px;font-size:13px}
+@media print{body.rc-open>*:not(#rcb){display:none!important}body.rc-open{background:#fff}#rcb{position:static;background:none;padding:0;overflow:visible;display:block!important}.rc-bar{display:none}.rc-paper{box-shadow:none;max-width:none;padding:0}}
+.vmrow{display:flex;justify-content:flex-start;margin:0 0 10px}.vm{display:inline-flex;border:1px solid #B8C0C8;border-radius:999px;overflow:hidden;background:#fff}.vm button{height:34px;border:0;border-radius:0;padding:0 16px;font-size:13px;font-weight:600;font-family:inherit;cursor:pointer;background:#fff;color:#16212B}.vm button.on{background:#16212B;color:#fff}
+.vmrow{justify-content:space-between!important;align-items:center;gap:10px;flex-wrap:wrap}.me{font-size:13px;color:#16212B;display:inline-flex;align-items:center;gap:6px;flex-wrap:wrap}.me .mini{height:30px}.chks{display:flex;flex-wrap:wrap;gap:6px 14px}.chk{display:inline-flex;align-items:center;gap:6px;font-weight:500;font-size:14px}.chk input{width:18px;height:18px}.who{color:#6B7580;font-size:12px}
+</style>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+<link rel="manifest" href="manifest.json">
+<meta name="theme-color" content="#1B2125">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Cuaderno de Ruta">
+<link rel="icon" type="image/png" href="icono-192.png">
+<link rel="apple-touch-icon" href="icono-180.png">
+<script src="config.js"></script>
+</head>
+<body>
+<header class="hero"><div class="in">
+  <div class="brand"><div class="logo"><svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M1 6h13v10H1z"/><path d="M14 9h4l4 4v3h-8"/><circle cx="6" cy="18" r="2"/><circle cx="18" cy="18" r="2"/></svg></div>
+  <div><h1>Cuaderno de Ruta</h1><div class="sub">Control de mi camión</div></div></div>
+  <div class="plate"><label for="pf">Patente</label><select id="pf" aria-label="Ver patente"></select><input id="pat" placeholder="Nueva patente" aria-label="Agregar patente"><button class="mini" id="padd" type="button">Agregar</button><button class="mini del" id="pdel" type="button" style="display:none">Borrar patente</button></div>
+</div></header>
+<div class="wrap">
+  <div class="vmrow" id="vm"></div><div class="tabs" id="tabs"></div>
+  <div id="pconf"></div>
+  <div id="view"></div>
+  <div class="foot" id="status">Conectando…</div>
+</div>
+<script>
+const KEY='camion-gastos-v1';
+const pad=x=>String(x).padStart(2,'0');
+const today=()=>{const d=new Date();return d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());};
+const FIN=['fletes','facts','combs','adels','chofs','gastos','pagos'];
+const EXTRA=['venc','params','oadel'];
+const LISTS=FIN.concat(EXTRA);
+let S={patente:'',patentes:[],choferes:[],evitarDup:false};LISTS.forEach(k=>{S[k]=[];});
+let tab='resumen';
+let DB=null,canWrite=true,ASSETS=null,DL=null;
+let filterP='',filterM='',filterC='';
+let confirmDel=false,editId=null,monthInit=false,pendingWarn=null,importPrev=null,fileMsg='';
+let V=null,LK={fl:{},fc:{},l100:{}};
+let form={};
+const loadedK=new Set();
+const setStatus=(t)=>{const e=document.getElementById('status');if(e)e.textContent=t;};
+// localStorage solo como respaldo si la base compartida no está disponible
+const localLoad=()=>{try{const r=localStorage.getItem(KEY);if(r)S=Object.assign(S,JSON.parse(r));}catch(e){}LISTS.forEach(k=>{if(!Array.isArray(S[k]))S[k]=[];});};
+const localSave=()=>{try{localStorage.setItem(KEY,JSON.stringify(S));}catch(e){}};
+const newId=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,7);
+async function dbWrite(op){
+  if(!DB){op.local();localSave();render();return;}
+  try{await op.remote();}catch(e){setStatus('No se pudo guardar ('+(e&&e.code||'error')+'). Revisá tus permisos.');alert('No se pudo guardar el cambio ('+(e&&(e.code||e.message)||'error')+').');}
+}
+function saveConfig(){
+  const d={patente:S.patente||'',patentes:S.patentes||[],choferes:S.choferes||[],evitarDup:!!S.evitarDup};
+  if(DB)DB.doc('config/main').set(d).catch(()=>setStatus('No se pudo guardar la configuración.'));
+  else localSave();
+}
+let pending=false;
+function softRender(){
+  const a=document.activeElement;
+  if(a&&a.closest&&a.closest('#view')&&/INPUT|SELECT/.test(a.tagName)){pending=true;return;}
+  pending=false;render();
+}
+document.addEventListener('focusout',()=>{setTimeout(()=>{if(pending)softRender();},50);});
+/* ---------- Capa de datos: Google Sheets + Drive vía Apps Script (usuarios y permisos en el servidor) ---------- */
+const NUMK=new Set(['pct','km','tdesc','dist','tarifa','neto','iva','ret','monto','cobrado','odo','litros','ps','pf']);
+const DATEK=new Set(['fecha','venc','vence','fcobro']);
+function lsGet0(k){try{return localStorage.getItem(k)||'';}catch(e){return '';}}
+let DRIVE=false,LOCALE_ES=true,CACHE={},CFG=null,pendingW=0,lastSync='',TOKEN='',ACC=lsGet0('camion-acc');
+const LISTENERS={},CFGL=[];
+const sleep=ms=>new Promise(r=>setTimeout(r,ms));
+const colL=c=>{let s='';while(c>0){const m=(c-1)%26;s=String.fromCharCode(65+m)+s;c=Math.floor((c-1)/26);}return s;};
+const driveUrl=id=>'https://drive.google.com/file/d/'+encodeURIComponent(id)+'/view';
+let RECORDAR=true;   // "Recordarme en este dispositivo": con tilde la sesión queda guardada; sin tilde vale hasta cerrar el navegador
+function lsGet(k){try{if(k==='camion-tk')return sessionStorage.getItem(k)||localStorage.getItem(k)||'';return localStorage.getItem(k)||'';}catch(e){return '';}}
+function lsSet(k,v){try{if(k==='camion-tk'){try{sessionStorage.removeItem(k);}catch(e){}localStorage.removeItem(k);if(v)(RECORDAR?localStorage:sessionStorage).setItem(k,v);return;}if(v)localStorage.setItem(k,v);else localStorage.removeItem(k);}catch(e){}}
+const HAS_GAS=()=>true;
+let sesionPerdida=false;
+function apiUrl(){return String(window.CAMION_API||'').trim();}
+async function api(body){
+  const U=apiUrl();
+  if(!/^https:\/\/script\.google\.com\//.test(U))throw {code:'red',message:'Falta configurar la dirección del script de Google en el archivo config.js.'};
+  let j;
+  try{
+    const r=await fetch(U,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},redirect:'follow',body:JSON.stringify(Object.assign({token:TOKEN,cuenta:ACC},body))});
+    j=await r.json();
+  }catch(e){throw {code:'red',message:'No se pudo comunicar con el script de Google: '+String(e&&e.message||e).slice(0,160)};}
+  if(j&&j.ok===true)return j;
+  const code=(j&&j.code)||'script';
+  if(code==='sesion'&&!sesionPerdida&&body.a!=='boot'){sesionPerdida=true;setTimeout(()=>reLogin('Tu sesión se cerró. Volvé a ingresar.'),300);}
+  if(code==='licencia_vencida'&&body.a!=='login'&&body.a!=='boot'&&!sesionPerdida){sesionPerdida=true;try{licBlock(j&&j.error);}catch(e){}}
+  throw {code,message:(j&&j.error)||'El script devolvió un error.'};
+}
+const encCell=(h,v)=>{
+  if(v==null||v==='')return '';
+  if(h==='ts')return "'"+Math.round(Number(v)||0);
+  if(NUMK.has(h)){const x=Number(v);return isFinite(x)?x:"'"+v;}
+  return "'"+String(v);
+};
+function decCell(h,s){
+  s=s==null?'':String(s);
+  if(h==='ts')return Number(s)||0;
+  if(h==='cobrada')return /^(true|verdadero|si|sí)$/i.test(s.trim());
+  if(NUMK.has(h)){
+    if(s.trim()==='')return '';
+    const x=LOCALE_ES?parseFloat(s.replace(/\./g,'').replace(',','.')):parseFloat(s.replace(/,/g,''));
+    return isNaN(x)?s:x;
+  }
+  if(DATEK.has(h)||h==='desde'){
+    const t=s.trim();
+    let m=t.match(/^(\d{4})-(\d{2})-(\d{2})/);
+    if(m)return h==='desde'?t.slice(0,7):t.slice(0,10);
+    m=t.match(/^(\d{1,2})\/(\d{1,2})\/(\d{2,4})$/);
+    if(m){const y=+m[3]<100?2000+ +m[3]:+m[3],d=LOCALE_ES?+m[1]:+m[2],mo=LOCALE_ES?+m[2]:+m[1];const r=y+'-'+pad(mo)+'-'+pad(d);return h==='desde'?r.slice(0,7):r;}
+    return t;
+  }
+  return s;
+}
+function notify(k){
+  const c=CACHE[k];if(!c)return;
+  const docs=c.rows.map(r=>({data:()=>r.obj}));
+  (LISTENERS[k]||[]).forEach(cb=>{try{cb({docs});}catch(e){}});
+}
+async function readColl(k,silent){
+  const p=await api({a:'get',sheet:k});
+  const headers=(p.headers||[]).map(h=>String(h==null?'':h).trim());
+  const rows=[];
+  (p.rows||[]).forEach(pr=>{
+    const rowNum=pr[0],r=pr[1],o={};
+    headers.forEach((h,j)=>{if(h)o[h]=decCell(h,r[j]);});
+    if(!o.id)o.id='r'+rowNum;
+    if(!o.ts)o.ts=rowNum;
+    rows.push({rowNum,obj:o});
+  });
+  const res={headers,rows};
+  if(!silent){CACHE[k]=res;notify(k);}
+  return res;
+}
+async function readConfig(){
+  const p=await api({a:'get',sheet:'config'});
+  const m={};(p.values||[]).forEach(r=>{if(r&&r[0])m[String(r[0]).trim()]=r[1]==null?'':String(r[1]);});
+  CFG={patente:'',patentes:(m.patentes||'').split(',').map(x=>x.trim()).filter(Boolean),choferes:(m.choferes||'').split(';').map(x=>x.trim()).filter(Boolean),evitarDup:/^(si|sí|true|verdadero)$/i.test((m.evitarDup||'').trim())};
+  notifyCfg();
+}
+function notifyCfg(){CFGL.forEach(cb=>{try{cb({exists:!!CFG,data:()=>CFG});}catch(e){}});}
+let wq=Promise.resolve();
+function enqueue(fn){
+  pendingW++;setStatus('Guardando en Google Sheets…');
+  const run=wq.then(fn);
+  wq=run.catch(()=>{}).then(()=>{pendingW--;if(!pendingW)setSynced();});
+  return run;
+}
+function setSynced(){lastSync=new Date().toLocaleTimeString('es-AR',{hour:'2-digit',minute:'2-digit'});setStatus('Conectado a Google Sheets · última sincronización '+lastSync);}
+function optimistic(k,kind,id,data){
+  const c=CACHE[k]||(CACHE[k]={headers:[],rows:[]});
+  const i=c.rows.findIndex(r=>String(r.obj.id)===String(id));
+  if(kind==='delete'){if(i>=0)c.rows.splice(i,1);}
+  else if(kind==='set'){const o=Object.assign({},data,{id});if(i>=0)c.rows[i].obj=o;else c.rows.unshift({rowNum:0,obj:o});}
+  else if(kind==='update'){if(i>=0)Object.assign(c.rows[i].obj,data);}
+  notify(k);
+}
+function writeDoc(k,kind,id,data){
+  if(kind!=='delete'&&ME)data=Object.assign({},data,{por:ME.usuario,mod:nowStr()});
+  optimistic(k,kind,id,data);
+  return enqueue(async()=>{
+    try{
+      const c=await readColl(k,true);
+      if(!c.headers.includes('id'))throw {code:'sin_encabezado',message:'La hoja '+k+' no tiene la columna id.'};
+      const f=c.rows.find(r=>String(r.obj.id)===String(id));
+      if(kind==='delete'){
+        if(f)await api({a:'delete',sheet:k,row:f.rowNum,id:String(id)});
+      }else if(kind==='update'){
+        if(!f)throw {code:'no_encontrado',message:'El registro ya no existe en la planilla.'};
+        const o=Object.assign({},f.obj,data,{id});
+        await api({a:'update',sheet:k,row:f.rowNum,id:String(id),values:c.headers.map(h=>encCell(h,o[h]))});
+      }else{
+        const o=Object.assign({},data,{id});
+        if(f)await api({a:'update',sheet:k,row:f.rowNum,id:String(id),values:c.headers.map(h=>encCell(h,o[h]))});
+        else await api({a:'append',sheet:k,values:[c.headers.map(h=>encCell(h,o[h]))]});
+      }
+      await readColl(k);
+    }catch(e){try{await readColl(k);}catch(_){}throw e;}
+  });
+}
+function addMany(k,rows){
+  if(ME)rows=rows.map(r=>Object.assign({},r,{por:ME.usuario,mod:nowStr()}));
+  rows.forEach(r=>optimistic(k,'set',r.id,r));
+  return enqueue(async()=>{
+    try{
+      const c=await readColl(k,true);
+      await api({a:'append',sheet:k,values:rows.map(o=>c.headers.map(h=>encCell(h,o[h])))});
+      await readColl(k);
+    }catch(e){try{await readColl(k);}catch(_){}throw e;}
+  });
+}
+function writeConfig(d){
+  CFG=Object.assign({},CFG||{},d,{patentes:d.patentes||[],choferes:d.choferes||[]});notifyCfg();
+  return enqueue(async()=>{
+    await api({a:'cfgset',values:[['patentes',"'"+(CFG.patentes||[]).join(',')],['choferes',"'"+(CFG.choferes||[]).join(';')],['evitarDup',CFG.evitarDup?'SI':'NO']]});
+  });
+}
+function makeDB(){
+  return {
+    collection:k=>({
+      onSnapshot(cb,err){(LISTENERS[k]=LISTENERS[k]||[]).push(cb);if(CACHE[k])notify(k);else readColl(k).catch(e=>{if(err)err(e);});return ()=>{};},
+      doc:id=>({set:d=>writeDoc(k,'set',id,d),update:d=>writeDoc(k,'update',id,d),delete:()=>writeDoc(k,'delete',id)}),
+      addMany:rows=>addMany(k,rows)
+    }),
+    doc:path=>({
+      onSnapshot(cb,err){CFGL.push(cb);if(CFG)notifyCfg();else readConfig().catch(e=>{if(err)err(e);});return ()=>{};},
+      set:d=>writeConfig(d)
+    })
+  };
+}
+function connMsg(e){
+  const c=e&&e.code;
+  if(c==='red')return e.message;
+  if(c==='permiso')return e.message;
+  return 'No se pudo conectar con Google Sheets ('+(c||'error')+(e&&e.message?': '+String(e.message).slice(0,160):'')+').';
+}
+/* ---------- Fotos en Drive (las sube el script) ---------- */
+function imgToJpeg(file){
+  return new Promise((res,rej)=>{
+    const url=URL.createObjectURL(file),im=new Image();
+    im.onload=()=>{
+      const sc=Math.min(1,1600/Math.max(im.width,im.height)),c=document.createElement('canvas');
+      c.width=Math.max(1,Math.round(im.width*sc));c.height=Math.max(1,Math.round(im.height*sc));
+      c.getContext('2d').drawImage(im,0,0,c.width,c.height);URL.revokeObjectURL(url);
+      let q=0.78;
+      const go=()=>c.toBlob(b=>{if(!b)return rej(new Error('No se pudo reducir la foto.'));if(b.size>700000&&q>0.4){q-=0.15;return go();}res(b);},'image/jpeg',q);
+      go();
+    };
+    im.onerror=()=>{URL.revokeObjectURL(url);rej(new Error('No se pudo leer la imagen.'));};
+    im.src=url;
+  });
+}
+const toB64=blob=>new Promise((res,rej)=>{const fr=new FileReader();fr.onload=()=>res(String(fr.result).split(',')[1]||'');fr.onerror=()=>rej(new Error('No se pudo leer el archivo.'));fr.readAsDataURL(blob);});
+async function uploadPhoto(file){
+  const stamp=(form.fecha||today())+'_'+tabKey()+'_'+(normP(form.patente)||defPlate()||'sin-patente')+'_'+Date.now().toString(36);
+  let blob=file,mime=file.type,name;
+  if(/^image\//.test(file.type)){blob=await imgToJpeg(file);mime='image/jpeg';name=stamp+'.jpg';}
+  else if(file.type==='application/pdf'){name=stamp+'.pdf';}
+  else throw {code:'tipo',message:'Solo se pueden adjuntar fotos o PDF.'};
+  if(blob.size>3000000)throw {code:'grande',message:'El archivo pesa demasiado. Sacá la foto de nuevo o usá un archivo más liviano.'};
+  const p=await api({a:'upload',name,mime,b64:await toB64(blob)});
+  if(!p.id)throw {code:'subida',message:'Drive no devolvió el archivo subido.'};
+  return p.id;
+}
+function driveMsg(e){const c=e&&e.code;if(c==='tipo'||c==='grande'||c==='subida')return e.message;return connMsg(e);}
+async function refreshAll(){
+  if(!DB||!ME||pendingW>0)return;
+  try{await revalidate();}catch(e){}
+  try{await Promise.all(LISTS.map(k=>readColl(k)).concat([readConfig()]));setSynced();}
+  catch(e){setStatus(connMsg(e));}
+}
+async function initDb(){
+  try{DL=window.claude?await window.claude.use('downloads'):null;}catch(e){DL=null;}
+  ASSETS=null;
+  if(!HAS_GAS()){localLoad();setStatus('Modo local: abrí la página desde el enlace del script de Google (termina en /exec) para sincronizar.');render();return;}
+  TOKEN=lsGet('camion-tk');
+  setStatus('Conectando con Google Sheets…');
+  let boot;
+  try{
+    boot=await api({a:'boot'});
+    LOCALE_ES=/^es/i.test(boot.locale||'es_AR');
+    const miss=LISTS.filter(k=>!(boot.sheets||[]).includes(k));
+    if(miss.length)throw {code:'hojas',message:'Faltan hojas en la planilla: '+miss.join(', ')};
+  }catch(e){localLoad();setStatus(connMsg(e)+' Mientras tanto se usa el modo local.');render();return;}
+  try{await authGate(boot);}catch(e){overlay('<div class="warnbox">No se pudo iniciar el sistema de usuarios: '+esc(e&&e.message||e&&e.code||'error')+'</div><div style="margin-top:10px"><button class="mini" onclick="location.reload()">Reintentar</button></div>');return;}
+  DB=makeDB();DRIVE=true;
+  if(canManageUsers())loadAuth().then(()=>{renderTabs();if(tab==='usuarios'&&!uForm)render();}).catch(()=>{});
+  setStatus('Leyendo datos de Google Sheets…');
+  LISTS.forEach(k=>{
+    DB.collection(k).onSnapshot(snap=>{
+      S[k]=snap.docs.map(d=>d.data()).sort((a,b)=>(b.ts||0)-(a.ts||0));
+      loadedK.add(k);
+      softRender();
+      if(loadedK.size>=LISTS.length&&!pendingW&&!lastSync)setSynced();
+    },e=>setStatus(connMsg(e)));
+  });
+  DB.doc('config/main').onSnapshot(s=>{
+    const d=s.exists?s.data():null;
+    if(d){S.patentes=d.patentes||[];S.choferes=d.choferes||[];S.evitarDup=!!d.evitarDup;S.patente='';softRender();}
+  },e=>setStatus(connMsg(e)));
+  const st=document.getElementById('status');
+  if(st&&!document.getElementById('refresh')){const b=document.createElement('button');b.id='refresh';b.type='button';b.className='mini';b.textContent='Actualizar ahora';b.style.cssText='margin-left:10px;height:30px;font-size:13px';b.onclick=()=>{setStatus('Actualizando…');refreshAll();};st.after(b);}
+  setInterval(()=>{if(!document.hidden)refreshAll();},60000);
+  document.addEventListener('visibilitychange',()=>{if(!document.hidden)refreshAll();});
+}
+/* ---------- utilidades ---------- */
+const n=v=>Number(v)||0;
+const money=v=>'$ '+Math.round(v).toLocaleString('es-AR');
+const num=v=>n(v).toLocaleString('es-AR',{maximumFractionDigits:2});
+const sum=(a,f)=>a.reduce((t,r)=>t+f(r),0);
+const fdate=d=>{const p=String(d||'').split('-');return p.length===3?p[2]+'/'+p[1]+'/'+p[0]:''};
+const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const H=s=>({h:s});
+const median=a=>{const b=a.filter(x=>x>0).sort((x,y)=>x-y);if(!b.length)return 0;const h=b.length>>1;return b.length%2?b[h]:(b[h-1]+b[h])/2;};
+const daysTo=ds=>{if(!ds)return 0;return Math.round((new Date(ds+'T00:00:00')-new Date(today()+'T00:00:00'))/86400000);};
+const addMonth=ds=>{const a=String(ds||today()).split('-').map(Number);const y=a[0],m=a[1],d=a[2]||1;const last=new Date(y,m+1,0).getDate();const dt=new Date(y,m,Math.min(d,last));return dt.getFullYear()+'-'+pad(dt.getMonth()+1)+'-'+pad(dt.getDate());};
+const normP=v=>String(v||'').trim().toUpperCase().replace(/\s+/g,'');
+const SIN='SIN PATENTE';
+const pOf=r=>normP(r.patente)||normP(S.patente)||SIN;
+const plates=()=>{const set=new Set((S.patentes||[]).map(normP).filter(Boolean));if(normP(S.patente))set.add(normP(S.patente));FIN.concat(['venc']).forEach(k=>S[k].forEach(r=>set.add(pOf(r))));S.params.forEach(r=>{const p=normP(r.patente);if(p)set.add(p);});return [...set].sort();};
+const formPlates=()=>plates().filter(p=>p!==SIN);
+const defPlate=()=>{const ps=formPlates();return ps.includes(filterP)?filterP:(ps[0]||'');};
+const monthOf=r=>String(r.fecha||'').slice(0,7);
+const months=()=>{const set=new Set();FIN.forEach(k=>S[k].forEach(r=>{const m=monthOf(r);if(/^\d{4}-\d{2}$/.test(m))set.add(m);}));return [...set].sort().reverse();};
+const mlabel=m=>{const a=String(m).split('-');const t=new Date(+a[0],+a[1]-1,1).toLocaleDateString('es-AR',{month:'long',year:'numeric'});return t.charAt(0).toUpperCase()+t.slice(1);};
+const subset=(p,m)=>{
+  const o={};
+  FIN.forEach(k=>{o[k]=S[k].filter(r=>(!p||pOf(r)===p)&&(!m||monthOf(r)===m));});
+  o.venc=S.venc.filter(r=>!p||pOf(r)===p);
+  o.params=S.params.filter(r=>!p||!normP(r.patente)||normP(r.patente)===p);
+  o.oadel=(S.oadel||[]).slice();
+  return o;
+};
+/* ---------- vínculos flete <-> factura (carta de porte) ---------- */
+const cpk=r=>String(r.cp||'').trim();
+const idxBy=a=>{const m={};a.forEach(f=>{const c=cpk(f);if(c)(m[c]=m[c]||[]).push(f);});return m;};
+const factLinked=f=>!!(cpk(f)&&LK.fl[cpk(f)]);
+const l100map=()=>{const m={},by={};S.combs.forEach(r=>{if(n(r.odo)>0&&n(r.litros)>0)(by[pOf(r)]=by[pOf(r)]||[]).push(r);});Object.values(by).forEach(a=>{a.sort((x,y)=>n(x.odo)-n(y.odo));for(let i=1;i<a.length;i++){const d=n(a[i].odo)-n(a[i-1].odo);if(d>0)m[a[i].id]=n(a[i].litros)/d*100;}});return m;};
+const refreshLK=()=>{OCACHE={};LK={fl:idxBy(S.fletes),fc:idxBy(S.facts),l100:l100map()};};
+/* ---------- cobros ---------- */
+const dueOf=r=>Math.max(0,n(r.monto)-n(r.ret));
+const cobradoOf=r=>(r.cobrada&&!n(r.cobrado))?dueOf(r):n(r.cobrado);
+const pendOf=r=>Math.max(0,dueOf(r)-cobradoOf(r));
+const cobroState=r=>{const d=dueOf(r),c=cobradoOf(r);if(d>0&&c>=d-0.5)return 'Cobrada';return c>0?'Parcial':'Pendiente';};
+/* ---------- choferes ---------- */
+const choferOf=(r,k)=>{
+  if(r.chofer)return r.chofer;
+  if(k==='facts'&&cpk(r)){const f=(LK.fl[cpk(r)]||[]).find(x=>x.chofer);if(f)return f.chofer;}
+  return '';
+};
+/* ---------- porcentajes con historial ---------- */
+const DEF={ps:20,pf:90};
+function paramsFor(p,m){
+  const mm=m||today().slice(0,7);
+  const el=S.params.filter(x=>x.desde&&String(x.desde).slice(0,7)<=mm&&(!normP(x.patente)||normP(x.patente)===p));
+  el.sort((a,b)=>{const sa=normP(a.patente)?1:0,sb=normP(b.patente)?1:0;if(sa!==sb)return sb-sa;return String(b.desde).localeCompare(String(a.desde));});
+  const x=el[0];
+  if(!x)return DEF;
+  const ps=parseFloat(x.ps),pf=parseFloat(x.pf);
+  return {ps:isNaN(ps)?DEF.ps:ps,pf:isNaN(pf)?DEF.pf:pf};
+}
+const pctLabel=v=>v==null?'variable':(Math.round(v*100)/100)+'%';
+/* ---------- cálculos ---------- */
+const calc=D=>({
+  viajes:D.fletes.length,
+  kilos:sum(D.fletes,r=>n(r.km)),
+  dist:sum(D.fletes,r=>n(r.dist)),
+  fletes:sum(D.fletes,r=>n(r.km)*n(r.tarifa)),
+  facts:sum(D.facts,r=>n(r.monto)),
+  factsFree:sum(D.facts.filter(f=>!factLinked(f)),r=>n(r.monto)),
+  pend:sum(D.facts,pendOf),
+  cobrado:sum(D.facts,cobradoOf),
+  combs:sum(D.combs,r=>n(r.monto)),
+  litros:sum(D.combs,r=>n(r.litros)),
+  adels:sum(D.adels,r=>n(r.monto)),
+  chofs:sum(D.chofs,r=>n(r.monto)),
+  peajes:sum(D.chofs.filter(r=>r.tipo==='Peaje'),r=>n(r.monto)),
+  gastos:sum(D.gastos,r=>n(r.monto)),
+  pagos:sum(D.pagos,r=>n(r.monto))
+});
+const gkeys=D=>{const set=new Set();FIN.forEach(k=>D[k].forEach(r=>set.add(pOf(r)+'|'+monthOf(r))));return [...set];};
+const subG=(D,key)=>{const i=key.lastIndexOf('|'),p=key.slice(0,i),m=key.slice(i+1),o={};FIN.forEach(k=>{o[k]=D[k].filter(r=>pOf(r)===p&&monthOf(r)===m);});return o;};
+function sueldoD(D){
+  let tf=0,com=0,sueldo=0,flAdj=0;const pss=new Set(),pfs=new Set();
+  gkeys(D).forEach(key=>{
+    const i=key.lastIndexOf('|'),p=key.slice(0,i),m=key.slice(i+1);
+    const c=calc(subG(D,key)),pr=paramsFor(p,m);
+    const base=c.fletes+(S.evitarDup?c.factsFree:c.facts);
+    const t=base*pr.pf/100,cm=t*pr.ps/100;
+    tf+=t;com+=cm;sueldo+=cm-c.adels+c.chofs;flAdj+=c.fletes*pr.pf/100;pss.add(pr.ps);pfs.add(pr.pf);
+  });
+  const c0=calc(D);
+  return {tf,com,sueldo,flAdj,adels:c0.adels,chofs:c0.chofs,ps:pss.size>1?null:(pss.size?[...pss][0]:DEF.ps),pf:pfs.size>1?null:(pfs.size?[...pfs][0]:DEF.pf)};
+}
+function fin(D){const c=calc(D),s=sueldoD(D);return {c,s,res:c.fletes-c.combs-s.sueldo-c.gastos};}
+/* ---------- definición de pestañas de carga ---------- */
+const optsCat=['Mantenimiento','Cubiertas','Seguro','Patente / impuestos','VTV','Cuota del camión','Multa','Lavado','Otros'];
+const optsTk=['—','Peaje','Comida','Balanza','Reparación','Descarga','Estacionamiento','Otros'];
+const optsVenc=['VTV','Seguro','Service','Patente / impuesto','Cubiertas','Otro'];
+const badge=(t,c)=>'<span class="badge b-'+c+'">'+esc(t)+'</span>';
+const outl=(list,get,val,f,label,fmt)=>{
+  const vals=list.map(get).filter(x=>x>0);
+  if(vals.length<5||!(val>0))return null;
+  const md=median(vals);
+  if(val>md*f)return label+' ('+fmt(val)+') es mucho mayor a lo habitual ('+fmt(md)+').';
+  if(val<md/f)return label+' ('+fmt(val)+') es mucho menor a lo habitual ('+fmt(md)+').';
+  return null;
+};
+const others=(k,eid)=>S[k].filter(x=>String(x.id)!==eid);
+const sameDayAmount=(k,f,eid)=>others(k,eid).some(x=>x.fecha&&x.fecha===f.fecha&&n(x.monto)===n(f.monto)&&pOf(x)===(normP(f.patente)||defPlate()));
+const T={
+ fletes:{title:'Nuevo flete',btn:'Agregar flete',list:'fletes',
+  fields:[['fecha','Fecha','date'],['patente','Patente','plate'],['cp','N° carta de porte','text'],['cliente','Cliente / transporte','text'],['producto','Producto','text'],['chofer','Chofer','chofer'],['origen','Origen','text'],['destino','Destino','text'],['km','Toneladas','number'],['tdesc','Toneladas descargadas (opcional)','number'],['dist','Km del viaje (opcional)','number'],['tarifa','Tarifa ($ por tonelada)','number'],['foto','Comprobante (foto o PDF)','file']],
+  req:f=>n(f.km)>0&&n(f.tarifa)>0,
+  cols:['Fecha','Carta de porte','Cliente / producto','Chofer','Origen → destino','Toneladas','Tarifa','Total','Factura'],numc:[5,6,7],
+  row:r=>{
+    const c=cpk(r),fs=c?(LK.fc[c]||[]):[];
+    const fac=c?(fs.length?H(fs.map(x=>esc(x.nro||'s/n')).join(', ')):H(badge('Sin facturar','warn'))):H(badge('Sin CP','mut'));
+    const merma=n(r.tdesc)>0?H(esc(num(r.km))+' <small>(desc. '+esc(num(r.tdesc))+')</small>'):num(r.km);
+    return [fdate(r.fecha),r.cp||'—',[r.cliente,r.producto].filter(Boolean).join(' · ')||'—',r.chofer||'—',(r.origen||'?')+' → '+(r.destino||'?'),merma,money(r.tarifa),H('<b>'+money(n(r.km)*n(r.tarifa))+'</b>'),fac];
+  },
+  foot:()=>['Total','','','','',num(sum(V.fletes,r=>n(r.km)))+' toneladas','',money(sum(V.fletes,r=>n(r.km)*n(r.tarifa))),''],
+  preview:f=>'Total del flete: <b>'+money(n(f.km)*n(f.tarifa))+'</b>'+(n(f.tdesc)>0&&n(f.km)>0?' · Merma: <b>'+num(n(f.km)-n(f.tdesc))+' t</b>':''),
+  warn:(f,eid)=>{
+    const o=[],c=String(f.cp||'').trim();
+    if(c&&others('fletes',eid).some(x=>cpk(x)===c))o.push('Ya hay un flete con la carta de porte '+c+'.');
+    if(n(f.km)>50)o.push('Las toneladas ('+num(f.km)+') parecen demasiadas para un camión.');
+    if(n(f.tdesc)>0&&n(f.tdesc)>n(f.km))o.push('Las toneladas descargadas superan a las cargadas.');
+    const w=outl(others('fletes',eid),r=>n(r.tarifa),n(f.tarifa),1.5,'La tarifa',money);if(w)o.push(w);
+    return o;
+  }},
+ facts:{title:'Nueva factura emitida',btn:'Agregar factura',list:'facts',
+  fields:[['fecha','Fecha','date'],['patente','Patente','plate'],['nro','N° de factura','text'],['cliente','Cliente / transporte','text'],['cp','Carta de porte asociada','text'],['neto','Neto gravado ($, opcional)','number'],['iva','IVA ($, opcional)','number'],['ret','Retenciones ($, opcional)','number'],['monto','Importe total ($)','number'],['venc','Vencimiento (opcional)','date'],['cobrado','Cobrado hasta ahora ($)','number'],['fcobro','Fecha de cobro (opcional)','date'],['foto','Comprobante (foto o PDF)','file']],
+  req:f=>n(f.monto)>0,
+  cols:['Fecha','Factura','Cliente','Carta de porte','Flete','Vence','Importe','Cobrado','Estado'],numc:[6,7],
+  row:r=>{
+    const st=cobroState(r),c=cpk(r);
+    const fl=factLinked(r)?H(badge('Vinculado','ok')):(c?H(badge('Sin flete','warn')):H(badge('Sin CP','mut')));
+    const vence=r.venc?H(esc(fdate(r.venc))+(pendOf(r)>0.5&&r.venc<today()?' '+badge('Vencida','bad'):'')):'—';
+    const imp=H('<b>'+money(r.monto)+'</b>'+(n(r.ret)>0?'<br><small>ret. '+esc(money(r.ret))+'</small>':''));
+    const cob=H(esc(money(cobradoOf(r)))+(r.fcobro?'<br><small>'+esc(fdate(r.fcobro))+'</small>':''));
+    return [fdate(r.fecha),r.nro||'—',r.cliente||'—',r.cp||'—',fl,vence,imp,cob,H('<button class="mini '+(st==='Cobrada'?'ok':'pend')+'" data-tog="'+esc(r.id)+'" title="Tocá para marcar como cobrada o volver a pendiente">'+st+'</button>')];
+  },
+  foot:()=>{const c=calc(V);return ['Por cobrar: '+money(c.pend),'','','','','','Facturado: '+money(c.facts),'Cobrado: '+money(c.cobrado),''];},
+  warn:(f,eid)=>{
+    const o=[],nro=String(f.nro||'').trim(),c=String(f.cp||'').trim();
+    if(nro&&others('facts',eid).some(x=>String(x.nro||'').trim()===nro&&(x.cliente||'')===(f.cliente||'')))o.push('Ya hay una factura N° '+nro+(f.cliente?' de '+f.cliente:'')+'.');
+    if(c&&others('facts',eid).some(x=>cpk(x)===c))o.push('Ya hay otra factura vinculada a la carta de porte '+c+' (posible duplicado).');
+    if(n(f.cobrado)>dueOf(f)+0.5)o.push('Lo cobrado supera el importe a cobrar.');
+    if(f.venc&&f.fecha&&f.venc<f.fecha)o.push('El vencimiento es anterior a la fecha de la factura.');
+    const w=outl(others('facts',eid),r=>n(r.monto),n(f.monto),3,'El importe',money);if(w)o.push(w);
+    return o;
+  }},
+ combs:{title:'Nueva carga de combustible',btn:'Agregar carga',list:'combs',
+  fields:[['fecha','Fecha','date'],['patente','Patente','plate'],['estacion','Estación de servicio','text'],['nro','N° de factura','text'],['odo','Odómetro (km, opcional)','number'],['litros','Litros','number'],['monto','Importe total ($)','number'],['foto','Comprobante (foto o PDF)','file']],
+  req:f=>n(f.litros)>0&&n(f.monto)>0,
+  cols:['Fecha','Estación','Factura','Odómetro','Litros','$ / litro','L / 100 km','Importe'],numc:[3,4,5,6,7],
+  row:r=>[fdate(r.fecha),r.estacion||'—',r.nro||'—',n(r.odo)>0?num(r.odo):'—',num(r.litros),money(n(r.monto)/(n(r.litros)||1)),LK.l100[r.id]?num(LK.l100[r.id]):'—',H('<b>'+money(r.monto)+'</b>')],
+  foot:()=>['Total','','','',num(sum(V.combs,r=>n(r.litros)))+' litros','','',money(sum(V.combs,r=>n(r.monto)))],
+  warn:(f,eid)=>{
+    const o=[];
+    if(n(f.litros)>700)o.push('Los litros ('+num(f.litros)+') superan lo que entra en un tanque.');
+    const w=outl(others('combs',eid),r=>n(r.monto)/(n(r.litros)||1),n(f.monto)/(n(f.litros)||1),1.4,'El precio por litro',money);if(w)o.push(w);
+    const p=normP(f.patente)||defPlate();
+    if(n(f.odo)>0&&others('combs',eid).some(x=>pOf(x)===p&&n(x.odo)>n(f.odo)&&x.fecha&&f.fecha&&x.fecha<=f.fecha))o.push('El odómetro es menor al de una carga anterior de esta patente.');
+    return o;
+  }},
+ adels:{title:'Nuevo adelanto otorgado',btn:'Agregar adelanto',list:'adels',
+  fields:[['fecha','Fecha','date'],['patente','Patente','plate'],['transporte','Transporte que lo otorgó','text'],['chofer','Entregado a (chofer)','chofer'],['concepto','Concepto','text'],['monto','Monto ($)','number'],['foto','Comprobante (foto o PDF)','file']],
+  req:f=>n(f.monto)>0,
+  cols:['Fecha','Transporte','Entregado a','Concepto','Monto'],numc:[4],
+  row:r=>[fdate(r.fecha),r.transporte||'—',r.chofer||'Propietario / otro',r.concepto||'—',H('<b>'+money(r.monto)+'</b>')],
+  foot:()=>['Total adelantos','','','',money(sum(V.adels,r=>n(r.monto)))],
+  warn:(f,eid)=>{const o=[];if(sameDayAmount('adels',f,eid))o.push('Ya hay un adelanto con la misma fecha e importe.');const w=outl(others('adels',eid),r=>n(r.monto),n(f.monto),5,'El monto',money);if(w)o.push(w);return o;}},
+ chofs:{title:'Ticket o peaje pagado por el chofer',btn:'Agregar gasto',list:'chofs',
+  fields:[['fecha','Fecha','date'],['patente','Patente','plate'],['tipo','Tipo',['Peaje','Ticket']],['cat','Categoría',optsTk],['chofer','Chofer','chofer'],['detalle','Detalle (ruta, comercio, motivo)','text'],['monto','Monto ($)','number'],['reint','Reintegrado al chofer',['No','Sí']],['foto','Comprobante (foto o PDF)','file']],
+  req:f=>n(f.monto)>0,
+  cols:['Fecha','Tipo','Categoría','Chofer','Detalle','Reintegrado','Monto'],numc:[6],
+  row:r=>[fdate(r.fecha),r.tipo||'—',(r.cat&&r.cat!=='—')?r.cat:'—',r.chofer||'—',r.detalle||'—',H(r.reint==='Sí'?badge('Sí','ok'):badge('No','warn')),H('<b>'+money(r.monto)+'</b>')],
+  foot:()=>{const c=calc(V);const pr=sum(V.chofs.filter(r=>r.reint!=='Sí'),r=>n(r.monto));return ['Peajes: '+money(c.peajes)+' · Tickets: '+money(c.chofs-c.peajes)+' · Sin reintegrar: '+money(pr),'','','','','',money(c.chofs)];},
+  warn:(f,eid)=>{const o=[];if(sameDayAmount('chofs',f,eid))o.push('Ya hay un ticket o peaje con la misma fecha e importe.');const w=outl(others('chofs',eid),r=>n(r.monto),n(f.monto),5,'El monto',money);if(w)o.push(w);return o;}},
+ gastos:{title:'Nuevo gasto del camión',btn:'Agregar gasto',list:'gastos',
+  fields:[['fecha','Fecha','date'],['patente','Patente','plate'],['categoria','Categoría',optsCat],['detalle','Detalle','text'],['fijo','Gasto fijo mensual',['No','Sí']],['monto','Monto ($)','number'],['foto','Comprobante (foto o PDF)','file']],
+  req:f=>n(f.monto)>0,
+  cols:['Fecha','Categoría','Detalle','Fijo mensual','Monto'],numc:[4],
+  row:r=>[fdate(r.fecha),r.categoria||'—',r.detalle||'—',r.fijo==='Sí'?H(badge('Sí','ok')):'No',H('<b>'+money(r.monto)+'</b>')],
+  foot:()=>['Total','','','',money(sum(V.gastos,r=>n(r.monto)))],
+  warn:(f,eid)=>{const o=[];if(sameDayAmount('gastos',f,eid))o.push('Ya hay un gasto con la misma fecha e importe.');const w=outl(others('gastos',eid),r=>n(r.monto),n(f.monto),5,'El monto',money);if(w)o.push(w);return o;}},
+ oadel:{title:'Nuevo adelanto a descontar del sueldo',btn:'Agregar adelanto',list:'oadel',
+  fields:[['fecha','Fecha','date'],['patente','Patente (opcional)','plateall'],['chofer','Chofer','chofer'],['concepto','Concepto','text'],['monto','Monto adelantado ($)','number'],['pct','% del sueldo a descontar por mes','number'],['desde','Descontar desde (mes)','month'],['foto','Comprobante (foto o PDF)','file']],
+  req:f=>n(f.monto)>0&&n(f.pct)>0&&n(f.pct)<=100&&!!f.chofer&&!!f.desde,
+  cols:['Fecha','Chofer','Concepto','Monto','% a descontar','Desde','Descontado','Pendiente','Estado'],numc:[3,4,6,7],
+  pcol:r=>normP(r.patente)||'—',
+  row:r=>{const it=oadelItem(r),des=it?r2(it.monto-it.rem):0,pen=it?it.rem:n(r.monto);
+    return [fdate(r.fecha),r.chofer||'—',r.concepto||'—',H('<b>'+money(r.monto)+'</b>'),n(r.pct)+'%',r.desde?mlabel(r.desde):'—',money(des),H('<b>'+money(pen)+'</b>'),H(pen<0.5?badge('Cancelado','ok'):(des>0?badge('En curso','warn'):badge('Sin descontar','mut')))];},
+  foot:()=>{let m=0,d=0,p=0;V.oadel.forEach(r=>{const it=oadelItem(r);m+=n(r.monto);d+=it?r2(it.monto-it.rem):0;p+=it?it.rem:n(r.monto);});return ['Totales','','',money(m),'','',money(d),money(p),''];}},
+ pagos:{title:'Registrar pago de sueldo',btn:'Agregar pago',list:'pagos',
+  fields:[['fecha','Fecha','date'],['patente','Patente','plate'],['chofer','Chofer','chofer'],['nota','Nota','text'],['monto','Monto pagado ($)','number'],['foto','Comprobante (foto o PDF)','file']],
+  req:f=>n(f.monto)>0,
+  cols:['Fecha','Chofer','Nota','Monto'],numc:[3],
+  row:r=>[fdate(r.fecha),r.chofer||'—',r.nota||'—',H('<b>'+money(r.monto)+'</b>')],
+  foot:()=>['Total pagado','','',money(sum(V.pagos,r=>n(r.monto)))],
+  warn:(f,eid)=>{const o=[];if(sameDayAmount('pagos',f,eid))o.push('Ya hay un pago con la misma fecha e importe.');return o;}},
+ venc:{title:'Nuevo vencimiento',btn:'Agregar vencimiento',list:'venc',
+  fields:[['patente','Patente','plate'],['tipo','Tipo',optsVenc],['vence','Vence el','date'],['nota','Nota','text']],
+  req:f=>!!f.vence,
+  cols:['Tipo','Vence','Estado','Nota'],numc:[],
+  row:r=>{const d=daysTo(r.vence);const st=d<0?badge('Vencido hace '+(-d)+' d','bad'):d<=30?badge('Vence en '+d+' d','warn'):badge('En regla','ok');return [r.tipo||'—',fdate(r.vence),H(st),r.nota||'—'];},
+  foot:()=>['','','','']},
+ params:{title:'Nuevo porcentaje (con vigencia)',btn:'Agregar porcentaje',list:'params',plateOpt:true,
+  fields:[['patente','Patente','plateall'],['desde','Vigente desde (mes)','month'],['ps','% sueldo del chofer','number'],['pf','% de fletes a considerar','number']],
+  req:f=>!!f.desde&&!isNaN(parseFloat(f.ps))&&!isNaN(parseFloat(f.pf)),
+  cols:['Vigente desde','% sueldo chofer','% de fletes'],numc:[1,2],
+  pcol:r=>normP(r.patente)||'Todas',
+  row:r=>[mlabel(r.desde),(r.ps===''||r.ps==null?'—':n(r.ps)+'%'),(r.pf===''||r.pf==null?'—':n(r.pf)+'%')],
+  foot:()=>['','','']}
+};
+const NAMES={resumen:'Resumen',fletes:'Fletes',facts:'Facturación',combs:'Combustible',adels:'Adelantos',oadel:'Otros adelantos',chofs:'Tickets y peajes',gastos:'Otros gastos',cobr:'Cobranzas',viajes:'Viajes',rent:'Rentabilidad',liq:'Liquidación',venc:'Vencimientos',param:'Parámetros',datos:'Importar / Exportar',usuarios:'Usuarios'};
+const MONTH_TABS=['resumen','viajes','rent','liq'];
+const tabKey=()=>tab==='liq'?'pagos':tab==='param'?'params':tab;
+/* ---------- formulario y tabla genéricos ---------- */
+const fkeys=t=>t.fields.map(f=>f[0]);
+function normalizeForm(t){
+  t.fields.forEach(([k,l,ty])=>{
+    if(Array.isArray(ty)&&form[k]===undefined)form[k]=ty[0];
+    if(ty==='chofer'&&form[k]===undefined)form[k]='';
+  });
+}
+function fieldHtml(f){
+  const k=f[0],l=f[1],ty=f[2],id='f-'+k;
+  if(ty==='plate'){const ps=formPlates();const cur=form[k]||defPlate();return '<div><label for="'+id+'">Patente</label><select id="'+id+'" data-k="'+k+'">'+(ps.length?ps.map(o=>'<option'+(cur===o?' selected':'')+'>'+esc(o)+'</option>').join(''):'<option value="">Agregá una patente arriba</option>')+'</select></div>';}
+  if(ty==='plateall'){const ps=formPlates();const cur=form[k]||'';return '<div><label for="'+id+'">Patente</label><select id="'+id+'" data-k="'+k+'"><option value="">Todas las patentes</option>'+ps.map(o=>'<option'+(cur===o?' selected':'')+'>'+esc(o)+'</option>').join('')+'</select></div>';}
+  if(ty==='chofer'){const cur=form[k]||'';const ch=S.choferes||[];const opts=ch.slice();if(cur&&!opts.includes(cur))opts.push(cur);return '<div><label for="'+id+'">'+l+'</label><select id="'+id+'" data-k="'+k+'"><option value="">'+(k==='chofer'&&tab==='adels'?'Propietario / otro':'— Sin asignar —')+'</option>'+opts.map(o=>'<option'+(cur===o?' selected':'')+'>'+esc(o)+'</option>').join('')+'</select></div>';}
+  if(ty==='file'){
+    if(!DRIVE)return '';
+    const has=form[k]?'<div class="filemsg">✓ Comprobante adjunto · <a href="'+esc(driveUrl(form[k]))+'" target="_blank" rel="noopener">ver</a> · <button type="button" class="mini" data-act="rmfoto">Quitar</button></div>':'<input id="'+id+'" type="file" accept="image/*,application/pdf" data-file="'+k+'">';
+    return '<div><label for="'+id+'">'+l+'</label>'+has+(fileMsg&&!form[k]?'<div class="filemsg">'+esc(fileMsg)+'</div>':'')+'</div>';
+  }
+  if(Array.isArray(ty))return '<div><label for="'+id+'">'+l+'</label><select id="'+id+'" data-k="'+k+'">'+ty.map(o=>'<option'+((form[k]||ty[0])===o?' selected':'')+'>'+o+'</option>').join('')+'</select></div>';
+  return '<div><label for="'+id+'">'+l+'</label><input id="'+id+'" data-k="'+k+'" type="'+ty+'"'+(ty==='number'?' min="0" step="any"':'')+' value="'+esc(form[k]||'')+'"></div>';
+}
+function cellHtml(c){return (c&&typeof c==='object'&&c.h!==undefined)?c.h:esc(c);}
+function renderTab(key){
+  const t=T[key],list=V[t.list];
+  if(editId&&!list.find(r=>String(r.id)===editId)){editId=null;form={};pendingWarn=null;}
+  if(t.fields.some(f=>f[0]==='fecha')&&!form.fecha)form.fecha=today();
+  if(key==='oadel'&&!form.desde)form.desde=String(form.fecha||today()).slice(0,7);
+  const fields=t.fields.map(fieldHtml).join('');
+  const pcol=t.pcol||pOf;
+  const nc=t.cols.length;
+  const body=list.length?list.map(r=>{
+    const cells=[pcol(r)].concat(t.row(r));
+    const tds=cells.map((c,i)=>'<td'+(i>0&&t.numc.includes(i-1)?' class="num"':'')+'>'+cellHtml(c)+'</td>').join('');
+    const acts='<td class="acts">'+clipOf(r)+(ME&&ME.rol==='admin'&&r.por?'<small class="who" title="'+esc(r.mod||'')+'">'+esc(r.por)+'</small> ':'')+(perm('edit')?'<button class="mini" data-edit="'+esc(r.id)+'" aria-label="Editar">Editar</button> ':'')+(key==='gastos'&&perm('add')?'<button class="mini" data-rep="'+esc(r.id)+'" title="Copiar este gasto al mes siguiente">Repetir</button> ':'')+(perm('del')?'<button class="mini del" data-del="'+esc(r.id)+'" aria-label="Eliminar">Borrar</button>':'')+'</td>';
+    return '<tr'+(String(r.id)===editId?' class="editing"':'')+'>'+tds+acts+'</tr>';
+  }).join(''):'<tr><td class="empty" colspan="'+(nc+2)+'">Todavía no hay registros cargados.</td></tr>';
+  const ft=t.foot?t.foot():[];
+  const sigNow=JSON.stringify([key,editId,form]);
+  const showW=pendingWarn&&pendingWarn.sig===sigNow;
+  const warnBox=showW?'<div class="warnbox"><b>Revisá antes de guardar:</b><ul>'+pendingWarn.ws.map(w=>'<li>'+esc(w)+'</li>').join('')+'</ul>Si está bien, tocá el botón de nuevo para guardar igual.</div>':'';
+  const btnTxt=editId?(showW?'Guardar igual':'Guardar cambios'):(showW?'Agregar igual':t.btn);
+  const formCard='<div class="card'+(editId?' editing-card':'')+'"><h2>'+(editId?'Editar registro':t.title)+'</h2><div class="fields">'+fields+'</div>'+warnBox+'<div class="row"><div id="prev">'+(t.preview?t.preview(form):'')+'</div><div style="display:flex;gap:8px;flex-wrap:wrap">'+(editId?'<button class="mini" id="cancel" style="height:46px">Cancelar</button>':'')+'<button class="add" id="add">'+btnTxt+'</button></div></div></div>';
+  return (perm('add')||editId?formCard:'')+'<div class="tbl" style="margin-top:12px"><table><thead><tr>'+['Patente'].concat(t.cols).map((c,i)=>'<th'+(i>0&&t.numc.includes(i-1)?' class="num"':'')+'>'+c+'</th>').join('')+'<th></th></tr></thead><tbody>'+body+'</tbody><tfoot><tr><td></td>'+ft.map((c,i)=>'<td'+(t.numc.includes(i)?' class="num"':'')+'>'+esc(c||'')+'</td>').join('')+'<td></td></tr></tfoot></table></div>';
+}
+function clipOf(r){return r.foto?'<a class="mini clip" href="'+esc(driveUrl(r.foto))+'" target="_blank" rel="noopener" title="Ver comprobante">Adjunto</a> ':'';}
+/* ---------- Resumen ---------- */
+const compact=v=>{const a=Math.abs(v);if(a>=1e6)return (v/1e6).toLocaleString('es-AR',{maximumFractionDigits:1})+' M';if(a>=1e3)return Math.round(v/1e3).toLocaleString('es-AR')+' mil';return Math.round(v).toLocaleString('es-AR');};
+const mshort=m=>{const a=m.split('-');return new Date(+a[0],+a[1]-1,1).toLocaleDateString('es-AR',{month:'short',year:'2-digit'}).replace('.','');};
+function alertsHtml(){
+  const D=subset(filterP,''),t=today(),items=[];
+  const venc=D.facts.filter(f=>pendOf(f)>0.5&&f.venc&&f.venc<t);
+  if(venc.length)items.push(['bad','Facturas vencidas',venc.length+(venc.length===1?' factura vencida':' facturas vencidas')+' sin cobrar por '+money(sum(venc,pendOf))+'.','cobr','Ver cobranzas']);
+  D.venc.forEach(v=>{
+    const d=daysTo(v.vence),nm=(v.tipo||'Vencimiento')+' de '+pOf(v);
+    if(d<0)items.push(['bad',nm+' vencido','Venció el '+fdate(v.vence)+' (hace '+(-d)+' días).','venc','Ver vencimientos']);
+    else if(d<=30)items.push(['warn',nm+' por vencer','Vence el '+fdate(v.vence)+' (en '+d+' días).','venc','Ver vencimientos']);
+  });
+  const linked=D.facts.filter(factLinked);
+  if(linked.length&&!S.evitarDup)items.push(['warn','Posible doble conteo',linked.length+(linked.length===1?' factura por ':' facturas por ')+money(sum(linked,r=>n(r.monto)))+' están vinculadas a un flete (misma carta de porte) y hoy se suman otra vez al Total fletes del sueldo.','dup','Evitar doble conteo']);
+  if(linked.length&&S.evitarDup)items.push(['info','Doble conteo evitado','No se suman al Total fletes del sueldo '+linked.length+(linked.length===1?' factura vinculada':' facturas vinculadas')+' a un flete.','dup','Volver a sumarlas']);
+  const sinF=D.fletes.filter(f=>cpk(f)&&!LK.fc[cpk(f)]);
+  if(sinF.length)items.push(['info','Fletes sin facturar',sinF.length+(sinF.length===1?' flete':' fletes')+' con carta de porte todavía sin factura ('+money(sum(sinF,r=>n(r.km)*n(r.tarifa)))+').','viajes','Ver viajes']);
+  const sinFl=D.facts.filter(f=>cpk(f)&&!factLinked(f));
+  if(sinFl.length)items.push(['info','Facturas sin flete',sinFl.length+(sinFl.length===1?' factura':' facturas')+' con carta de porte que no coincide con ningún flete.','viajes','Ver viajes']);
+  if(!items.length)return '';
+  return '<div class="alerts">'+items.map(a=>'<div class="alert a-'+a[0]+'"><div><b>'+esc(a[1])+'.</b> '+esc(a[2])+'</div>'+(a[3]==='dup'?'<button class="mini" type="button" data-act="toggledup">'+esc(a[4])+'</button>':'<button class="mini" type="button" data-goto="'+a[3]+'">'+esc(a[4])+'</button>')+'</div>').join('')+'</div>';
+}
+function chartMonthly(){
+  const ms=months().slice().reverse().slice(-12);
+  if(ms.length<2)return '';
+  const rows=ms.map(m=>{const f=fin(subset(filterP,m));return {m,ing:f.c.fletes,gas:f.c.combs+f.s.sueldo+f.c.gastos,res:f.res};});
+  const W=760,Hh=290,L=72,R=20,Tp=16,B=40,pw=W-L-R,ph=Hh-Tp-B;
+  const maxV=Math.max(1,...rows.map(r=>Math.max(r.ing,r.gas,r.res))),minV=Math.min(0,...rows.map(r=>r.res));
+  const raw=(maxV-minV)/4,mag=Math.pow(10,Math.floor(Math.log10(raw))),step=[1,2,2.5,5,10].map(x=>x*mag).find(x=>x>=raw);
+  const top=Math.ceil(maxV/step)*step,bot=Math.floor(minV/step)*step;
+  const y=v=>Tp+ph-(v-bot)/(top-bot)*ph;
+  let g='';
+  for(let v=bot;v<=top+step/1000;v+=step){const yy=y(v);g+='<line x1="'+L+'" x2="'+(W-R)+'" y1="'+yy+'" y2="'+yy+'" class="'+(Math.abs(v)<step/1000?'ax0':'gl')+'"/><text x="'+(L-8)+'" y="'+(yy+4)+'" text-anchor="end" class="tx">'+(v<0?'−':'')+'$ '+compact(Math.abs(v))+'</text>';}
+  const gw=pw/rows.length,bw=Math.min(34,gw*0.28);
+  let bars='',pts=[],dots='';
+  rows.forEach((r,i)=>{
+    const cx=L+gw*i+gw/2,x1=cx-bw-1,x2=cx+1;
+    const hI=Math.max(0,y(0)-y(r.ing)),hG=Math.max(0,y(0)-y(r.gas));
+    const tip=mlabel(r.m)+' — Ingresos '+money(r.ing)+' · Gastos '+money(r.gas)+' · Resultado '+money(r.res);
+    bars+='<g class="grp"><title>'+esc(tip)+'</title><rect class="hl" x="'+(cx-gw/2)+'" y="'+Tp+'" width="'+gw+'" height="'+ph+'"/>'+
+      '<rect x="'+x1+'" y="'+(y(0)-hI)+'" width="'+bw+'" height="'+hI+'" rx="3" fill="var(--s1)"/>'+
+      '<rect x="'+x2+'" y="'+(y(0)-hG)+'" width="'+bw+'" height="'+hG+'" rx="3" fill="var(--s2)"/>';
+    pts.push((cx)+','+y(r.res));
+    dots+='<circle cx="'+cx+'" cy="'+y(r.res)+'" r="4.5" fill="var(--s3)" stroke="#fff" stroke-width="2"/></g>';
+    bars=bars.replace(/$/,'');
+    bars+=dots;dots='';
+    g+='<text x="'+cx+'" y="'+(Hh-14)+'" text-anchor="middle" class="tx">'+esc(mshort(r.m))+'</text>';
+  });
+  const line='<polyline points="'+pts.join(' ')+'" fill="none" stroke="var(--s3)" stroke-width="2"/>';
+  const last=rows[rows.length-1];
+  const lbl='<text x="'+(L+gw*(rows.length-1)+gw/2)+'" y="'+(y(last.res)-10)+'" text-anchor="middle" class="tx2">Resultado</text>';
+  const tbl='<details class="dv"><summary>Ver datos del gráfico</summary><div class="tbl"><table><thead><tr><th>Mes</th><th class="num">Ingresos (fletes)</th><th class="num">Gastos</th><th class="num">Resultado</th></tr></thead><tbody>'+rows.map(r=>'<tr><td>'+esc(mlabel(r.m))+'</td><td class="num">'+money(r.ing)+'</td><td class="num">'+money(r.gas)+'</td><td class="num">'+money(r.res)+'</td></tr>').join('')+'</tbody></table></div></details>';
+  return '<div class="card chart" style="margin-top:12px"><h2>Evolución mensual'+(filterP?' · '+esc(filterP):'')+'</h2><div class="legend"><span><i style="background:var(--s1)"></i>Ingresos (fletes)</span><span><i style="background:var(--s2)"></i>Gastos (combustible + sueldo + otros)</span><span><i class="ln" style="background:var(--s3)"></i>Resultado</span></div>'+
+   '<svg viewBox="0 0 '+W+' '+Hh+'" role="img" aria-label="Ingresos, gastos y resultado por mes">'+g+bars.replace(/<\/g>(?=<g class="grp">|$)/,'</g>')+line+lbl+'</svg>'+tbl+'</div>';
+}
+function sueldoCard(D){
+  const c=calc(D),s=sueldoD(D);
+  let od=0,pend=0,items=[];
+  if(!filterP){liqRows(D).filter(r=>r.ch).forEach(r=>{od+=r.od.desc;pend+=r.od.pend;r.od.items.forEach(x=>items.push({ch:r.ch,a:x.a,d:x.d}));});}
+  od=r2(od);const hay=od>0;
+  const neto=s.sueldo-od;
+  const st=(l,v,cls)=>'<div class="step'+(cls?' '+cls:'')+'"><label>'+l+'</label><b>'+v+'</b></div>';
+  const multi=new Set(items.map(x=>x.ch)).size>1;
+  const det=hay?'<div class="sub" style="margin-top:10px"><b>Detalle del descuento por otros adelantos</b>'+items.map(x=>'<div>'+(x.a.r.fecha?fdate(x.a.r.fecha)+' · ':'')+esc(x.a.r.concepto||'Adelanto')+(multi?' ('+esc(x.ch)+')':'')+' · '+x.a.pct+'% del sueldo: <b>'+money(x.d)+'</b></div>').join('')+(pend>0.5?'<div>Saldo pendiente de otros adelantos: <b>'+money(pend)+'</b></div>':'<div>Con este descuento los adelantos quedan cancelados.</div>')+'</div>':'';
+  return '<div class="card sueldo"><div class="top2"><div><h2>Sueldo chofer'+(filterP?' · '+esc(filterP):'')+'</h2><div class="sub">'+pctLabel(s.ps)+' del total de fletes − adelantos + tickets y peajes'+(hay?' − otros adelantos':'')+(S.evitarDup?' · sin sumar facturas vinculadas a un flete':'')+'</div></div><div class="big2" style="color:'+(neto<0?'#9F1D1D':'var(--amber)')+'">'+money(hay?neto:s.sueldo)+'</div></div>'+
+   '<div class="steps">'+st('Total fletes',money(s.tf))+st(pctLabel(s.ps)+' del total de fletes',money(s.com))+st('− Adelantos',money(c.adels))+st('+ Tickets y peajes',money(c.chofs))+(hay?st('= Sueldo',money(s.sueldo))+st('− Otros adelantos',money(od))+st('= Sueldo a cobrar',money(neto),'fin'):st('= Sueldo chofer',money(s.sueldo),'fin'))+'</div>'+det+'</div>';
+}
+function cmpTable(title,first,rows){
+  const body=rows.map(a=>{const f=fin(a[1]),c=f.c,x=f.s;return '<tr><td><b>'+esc(a[0])+'</b></td><td class="num">'+c.viajes+'</td><td class="num">'+num(c.kilos)+'</td><td class="num">'+money(c.fletes)+'</td><td class="num">'+money(c.combs)+'</td><td class="num">'+money(c.chofs)+'</td><td class="num">'+money(c.adels)+'</td><td class="num">'+money(c.gastos)+'</td><td class="num"><b style="color:'+(f.res<0?'#9F1D1D':'#14532D')+'">'+money(f.res)+'</b></td><td class="num">'+money(c.pend)+'</td><td class="num"><b>'+money(x.sueldo)+'</b></td></tr>';}).join('');
+  return '<div class="card" style="margin-top:12px"><h2>'+title+'</h2><div class="tbl"><table><thead><tr><th>'+first+'</th><th class="num">Viajes</th><th class="num">Toneladas</th><th class="num">Fletes</th><th class="num">Combustible</th><th class="num">Tickets y peajes</th><th class="num">Adelantos</th><th class="num">Otros gastos</th><th class="num">Resultado</th><th class="num">Pend. de cobro</th><th class="num">Sueldo chofer</th></tr></thead><tbody>'+body+'</tbody></table></div></div>';
+}
+function byPlate(){const ps=plates();if(filterP||ps.length<2)return '';return cmpTable('Comparación por patente'+(filterM?' · '+mlabel(filterM):''),'Patente',ps.map(p=>[p,subset(p,filterM)]));}
+function byMonth(){const ms=months();if(filterM||ms.length<2)return '';return cmpTable('Comparación por mes'+(filterP?' · '+filterP:''),'Mes',ms.map(m=>[mlabel(m),subset(filterP,m)]));}
+function monthBar(){
+  const ms=months();
+  return '<div class="mrow"><label for="mf">Mes</label><button class="mini" id="mprev" type="button" aria-label="Mes anterior"'+(filterM&&ms.indexOf(filterM)<ms.length-1?'':' disabled')+'>‹</button><select id="mf"><option value="">Todos los meses</option>'+ms.map(m=>'<option value="'+m+'"'+(m===filterM?' selected':'')+'>'+mlabel(m)+'</option>').join('')+'</select><button class="mini" id="mnext" type="button" aria-label="Mes siguiente"'+(filterM&&ms.indexOf(filterM)>0?'':' disabled')+'>›</button></div>';
+}
+function renderResumen(){
+  const D=V,f=fin(D),c=f.c,s=f.s,res=f.res,saldo=c.fletes-c.adels;
+  const k=[['Fletes ('+pctLabel(s.pf)+' del importe)',money(s.flAdj),c.viajes+' viajes · '+num(c.kilos)+' toneladas · importe cargado '+money(c.fletes)],
+   ['Facturado',money(c.facts),'Pendiente de cobro: '+money(c.pend)],
+   ['Combustible',money(c.combs),num(c.litros)+' litros cargados'],
+   ['Tickets y peajes del chofer',money(c.chofs),'Peajes: '+money(c.peajes)],
+   ['Adelantos otorgados',money(c.adels),D.adels.length+' adelantos'],
+   ['Otros gastos del camión',money(c.gastos),D.gastos.length+(D.gastos.length===1?' registro':' registros')],
+   ['Resultado (tras sueldo y gastos)','<span style="color:'+(res<0?'#FCA5A5':'#86EFAC')+'">'+money(res)+'</span>','Saldo a cobrar tras adelantos: '+money(saldo)]];
+  const cl=['#B45309','#2563EB','#0F766E','#7C3AED','#DB2777','#64748B','#F59E0B'];
+  return '<h2 style="margin-bottom:10px">'+(filterP?'Patente '+esc(filterP):'Todas las patentes')+' · '+(filterM?mlabel(filterM):'Todos los meses')+'</h2>'+alertsHtml()+'<div class="kpis">'+k.map((x,i)=>'<div class="kpi'+(i===6?' big':'')+'"><i style="background:'+cl[i]+'"></i><label>'+x[0]+'</label><b>'+x[1]+'</b><span>'+x[2]+'</span></div>').join('')+'</div>'+sueldoCard(D)+chartMonthly()+byPlate()+byMonth()+
+  '<div class="card" style="margin-top:12px"><h2>Cómo se calcula</h2><div class="sub">El resumen se filtra por mes según la fecha de cada registro. La tarjeta Fletes muestra el '+pctLabel(s.pf)+' del importe cargado (toneladas × tarifa). Resultado = fletes (toneladas × tarifa) − combustible − sueldo del chofer (que ya incluye tickets y peajes) − otros gastos del camión. Saldo a cobrar = fletes − adelantos otorgados. Sueldo chofer = '+pctLabel(s.ps)+' del total de fletes − adelantos + tickets y peajes, donde el total de fletes es el '+pctLabel(s.pf)+' de (fletes + facturado)'+(S.evitarDup?', sin sumar las facturas vinculadas a un flete':'')+'. Los porcentajes se cambian en la pestaña Parámetros. Pendiente de cobro = importe a cobrar (importe − retenciones) menos lo ya cobrado.</div></div>';
+}
+/* ---------- Viajes ---------- */
+function renderViajes(){
+  const fl=V.fletes.slice().sort((a,b)=>String(b.fecha||'').localeCompare(String(a.fecha||'')));
+  let T1=0,TF=0,TC=0,TS=0,TK=0,TM=0,TT=0;
+  const rows=fl.map(f=>{
+    const imp=n(f.km)*n(f.tarifa),fs=LK.fc[cpk(f)]||[],fact=sum(fs,r=>n(r.monto)),cob=sum(fs,cobradoOf);
+    const p=pOf(f),m=monthOf(f),pr=paramsFor(p,m);
+    const sueldoEst=imp*pr.pf/100*pr.ps/100;
+    const totM=sum(S.fletes.filter(x=>pOf(x)===p&&monthOf(x)===m),x=>n(x.km)*n(x.tarifa));
+    const combM=sum(S.combs.filter(x=>pOf(x)===p&&monthOf(x)===m),x=>n(x.monto));
+    const comb=totM?combM*imp/totM:0,marg=imp-sueldoEst-comb;
+    T1+=imp;TF+=fact;TC+=cob;TS+=sueldoEst;TK+=comb;TM+=marg;TT+=n(f.km);
+    const facCell=cpk(f)?(fs.length?esc(fs.map(x=>x.nro||'s/n').join(', ')):badge('Sin facturar','warn')):badge('Sin CP','mut');
+    return '<tr><td>'+fdate(f.fecha)+'</td><td>'+esc(p)+'</td><td>'+esc(f.cp||'—')+'</td><td>'+esc((f.origen||'?')+' → '+(f.destino||'?'))+'</td><td>'+esc(f.cliente||'—')+'</td><td class="num">'+num(f.km)+'</td><td class="num"><b>'+money(imp)+'</b></td><td>'+facCell+'</td><td class="num">'+(fs.length?money(fact):'—')+'</td><td class="num">'+(fs.length?money(cob):'—')+'</td><td class="num">'+money(sueldoEst)+'</td><td class="num">'+money(comb)+'</td><td class="num"><b style="color:'+(marg<0?'#9F1D1D':'#14532D')+'">'+money(marg)+'</b></td></tr>';
+  }).join('');
+  const sinFl=V.facts.filter(x=>!factLinked(x));
+  const rows2=sinFl.map(x=>'<tr><td>'+fdate(x.fecha)+'</td><td>'+esc(x.nro||'—')+'</td><td>'+esc(x.cliente||'—')+'</td><td>'+esc(x.cp||'—')+'</td><td class="num"><b>'+money(x.monto)+'</b></td><td>'+(cpk(x)?badge('CP sin flete','warn'):badge('Sin CP','mut'))+'</td></tr>').join('');
+  const linked=V.facts.filter(factLinked);
+  const note=linked.length?'<div class="alert a-'+(S.evitarDup?'info':'warn')+'" style="margin-bottom:12px"><div><b>'+(S.evitarDup?'Doble conteo evitado.':'Posible doble conteo.')+'</b> '+linked.length+(linked.length===1?' factura vinculada':' facturas vinculadas')+' a un flete por '+money(sum(linked,r=>n(r.monto)))+(S.evitarDup?': no se suman al Total fletes del sueldo.':': hoy se suman otra vez al Total fletes del sueldo.')+'</div><button class="mini" type="button" data-act="toggledup">'+(S.evitarDup?'Volver a sumarlas':'Evitar doble conteo')+'</button></div>':'';
+  return '<h2 style="margin-bottom:10px">Viajes · '+(filterP?esc(filterP):'Todas las patentes')+' · '+(filterM?mlabel(filterM):'Todos los meses')+'</h2>'+note+
+   '<div class="card"><h2>Rentabilidad por viaje</h2><div class="sub">Cada flete con su factura (por carta de porte). El sueldo y el combustible son estimados: el sueldo aplica los porcentajes vigentes al importe del viaje, y el combustible del mes se reparte según el importe de cada viaje.</div><div class="tbl"><table><thead><tr><th>Fecha</th><th>Patente</th><th>Carta de porte</th><th>Ruta</th><th>Cliente</th><th class="num">Toneladas</th><th class="num">Importe</th><th>Factura</th><th class="num">Facturado</th><th class="num">Cobrado</th><th class="num">Sueldo est.</th><th class="num">Comb. prorr.</th><th class="num">Margen est.</th></tr></thead><tbody>'+(rows||'<tr><td class="empty" colspan="13">No hay fletes en este período.</td></tr>')+'</tbody><tfoot><tr><td>Total</td><td></td><td></td><td></td><td></td><td class="num">'+num(TT)+'</td><td class="num">'+money(T1)+'</td><td></td><td class="num">'+money(TF)+'</td><td class="num">'+money(TC)+'</td><td class="num">'+money(TS)+'</td><td class="num">'+money(TK)+'</td><td class="num">'+money(TM)+'</td></tr></tfoot></table></div></div>'+
+   '<div class="card" style="margin-top:12px"><h2>Facturas sin flete vinculado</h2><div class="sub">Facturas sin carta de porte, o cuya carta de porte no coincide con ningún flete cargado.</div><div class="tbl"><table><thead><tr><th>Fecha</th><th>Factura</th><th>Cliente</th><th>Carta de porte</th><th class="num">Importe</th><th>Situación</th></tr></thead><tbody>'+(rows2||'<tr><td class="empty" colspan="6">Todas las facturas están vinculadas a un flete.</td></tr>')+'</tbody></table></div></div>';
+}
+/* ---------- Cobranzas ---------- */
+const BK=['Al día','1–30 días','31–60 días','61–90 días','Más de 90 días'];
+const bkOf=a=>a<=0?0:a<=30?1:a<=60?2:a<=90?3:4;
+function renderCobr(){
+  const D=subset(filterP,'');
+  const pend=D.facts.filter(f=>pendOf(f)>0.5);
+  const age=f=>-daysTo(f.venc||f.fecha);
+  const tot=[0,0,0,0,0],cnt=[0,0,0,0,0],cli={};
+  pend.forEach(f=>{const b=bkOf(age(f)),p=pendOf(f);tot[b]+=p;cnt[b]++;const c=f.cliente||'(Sin cliente)';const o=cli[c]=cli[c]||{n:0,t:0,b:[0,0,0,0,0]};o.n++;o.t+=p;o.b[b]+=p;});
+  const cls=['ok','ok','warn','bad','bad'];
+  const tiles='<div class="kpis">'+BK.map((l,i)=>'<div class="kpi"><i style="background:'+['#16A34A','#CA8A04','#EA580C','#DC2626','#7F1D1D'][i]+'"></i><label>'+l+'</label><b>'+money(tot[i])+'</b><span>'+cnt[i]+(cnt[i]===1?' factura':' facturas')+'</span></div>').join('')+'</div>';
+  const crow=Object.entries(cli).sort((a,b)=>b[1].t-a[1].t).map(([c,o])=>'<tr><td><b>'+esc(c)+'</b></td><td class="num">'+o.n+'</td><td class="num"><b>'+money(o.t)+'</b></td>'+o.b.map(v=>'<td class="num">'+(v?money(v):'—')+'</td>').join('')+'</tr>').join('');
+  const drow=pend.slice().sort((a,b)=>age(b)-age(a)).map(f=>{const a=age(f),b=bkOf(a);return '<tr><td>'+fdate(f.fecha)+'</td><td>'+esc(f.nro||'—')+'</td><td>'+esc(f.cliente||'—')+'</td><td>'+esc(pOf(f))+'</td><td>'+(f.venc?fdate(f.venc):'—')+'</td><td>'+badge(a<=0?'Al día':a+' días',cls[b])+'</td><td class="num">'+money(f.monto)+'</td><td class="num">'+money(cobradoOf(f))+'</td><td class="num"><b>'+money(pendOf(f))+'</b></td></tr>';}).join('');
+  return '<h2 style="margin-bottom:10px">Cobranzas pendientes · '+(filterP?esc(filterP):'Todas las patentes')+'</h2><div class="sub" style="margin-bottom:10px">La antigüedad se cuenta desde el vencimiento; si la factura no tiene vencimiento, desde la fecha de emisión. Pendiente = importe − retenciones − cobrado.</div>'+tiles+
+   '<div class="card" style="margin-top:12px"><h2>Por cliente</h2><div class="tbl"><table><thead><tr><th>Cliente</th><th class="num">Facturas</th><th class="num">Pendiente</th>'+BK.map(l=>'<th class="num">'+l+'</th>').join('')+'</tr></thead><tbody>'+(crow||'<tr><td class="empty" colspan="8">No hay cobranzas pendientes.</td></tr>')+'</tbody></table></div></div>'+
+   '<div class="card" style="margin-top:12px"><h2>Detalle de facturas pendientes</h2><div class="tbl"><table><thead><tr><th>Fecha</th><th>Factura</th><th>Cliente</th><th>Patente</th><th>Vence</th><th>Antigüedad</th><th class="num">Importe</th><th class="num">Cobrado</th><th class="num">Pendiente</th></tr></thead><tbody>'+(drow||'<tr><td class="empty" colspan="9">No hay facturas pendientes.</td></tr>')+'</tbody></table></div></div>';
+}
+/* ---------- Rentabilidad ---------- */
+function rankTable(title,first,groupFn,tot){
+  const g={};
+  V.fletes.forEach(f=>{const k=groupFn(f);const o=g[k]=g[k]||{v:0,t:0,i:0};o.v++;o.t+=n(f.km);o.i+=n(f.km)*n(f.tarifa);});
+  const rows=Object.entries(g).sort((a,b)=>b[1].i-a[1].i).map(([k,o])=>'<tr><td><b>'+esc(k)+'</b></td><td class="num">'+o.v+'</td><td class="num">'+num(o.t)+'</td><td class="num">'+money(o.i)+'</td><td class="num">'+(tot?Math.round(o.i/tot*100)+'%':'—')+'</td><td class="num">'+(o.t?money(o.i/o.t):'—')+'</td></tr>').join('');
+  return '<div class="card" style="margin-top:12px"><h2>'+title+'</h2><div class="tbl"><table><thead><tr><th>'+first+'</th><th class="num">Viajes</th><th class="num">Toneladas</th><th class="num">Importe</th><th class="num">% del total</th><th class="num">$ por tonelada</th></tr></thead><tbody>'+(rows||'<tr><td class="empty" colspan="6">Sin datos en este período.</td></tr>')+'</tbody></table></div></div>';
+}
+function renderRent(){
+  const f=fin(V),c=f.c,costo=c.combs+f.s.sueldo+c.gastos,ton=c.kilos;
+  const l=V.combs.map(r=>LK.l100[r.id]).filter(Boolean);
+  const tiles=[
+    ['Ingreso por tonelada',ton?money(c.fletes/ton):'—','Fletes ÷ toneladas'],
+    ['Costo por tonelada',ton?money(costo/ton):'—','Combustible + sueldo + otros gastos'],
+    ['Resultado por tonelada',ton?money(f.res/ton):'—','Resultado ÷ toneladas'],
+    ['Costo por km',c.dist>0?money(costo/c.dist):'—',c.dist>0?num(c.dist)+' km cargados':'Cargá los km del viaje en Fletes'],
+    ['Rendimiento medio',l.length?num(sum(l,x=>x)/l.length)+' L/100 km':'—',l.length?l.length+' tramos con odómetro':'Cargá el odómetro en Combustible']
+  ];
+  return '<h2 style="margin-bottom:10px">Rentabilidad · '+(filterP?esc(filterP):'Todas las patentes')+' · '+(filterM?mlabel(filterM):'Todos los meses')+'</h2><div class="kpis">'+tiles.map((x,i)=>'<div class="kpi"><i style="background:'+['#B45309','#2563EB','#0F766E','#7C3AED','#DB2777'][i]+'"></i><label>'+x[0]+'</label><b>'+x[1]+'</b><span>'+x[2]+'</span></div>').join('')+'</div>'+
+   rankTable('Ranking de clientes','Cliente',f=>f.cliente||'(Sin cliente)',c.fletes)+rankTable('Ranking de rutas','Ruta',f=>(f.origen||'?')+' → '+(f.destino||'?'),c.fletes);
+}
+/* ---------- Liquidación ---------- */
+function subChofer(D,ch){const o={};FIN.forEach(k=>{o[k]=[];});['fletes','facts','adels','chofs','pagos'].forEach(k=>{o[k]=D[k].filter(r=>choferOf(r,k)===ch);});return o;}
+const chVal=ch=>ch||'__sin';
+function liqRows(D){
+  const names=new Set(ME&&ME.chofer?[ME.chofer]:(S.choferes||[]));
+  ['fletes','facts','adels','chofs','pagos'].forEach(k=>D[k].forEach(r=>{const c=choferOf(r,k);if(c)names.add(c);}));
+  const list=[...names].sort();
+  const rows=list.map(ch=>({ch,label:ch,sub:subChofer(D,ch)}));
+  const sin=subChofer(D,'');
+  if(!(ME&&ME.chofer)&&['fletes','facts','adels','chofs','pagos'].some(k=>sin[k].length))rows.push({ch:'',label:list.length?'Sin asignar':'Todos (sin chofer asignado)',sub:sin});
+  rows.forEach(r=>{r.s=sueldoD(r.sub);r.c=calc(r.sub);r.pagos=r.c.pagos;r.od=(!filterP&&r.ch)?oadelPeriod(r.ch,filterM):{desc:0,pend:0,monto:0,items:[]};r.saldo=r.s.sueldo-r.od.desc-r.pagos;});
+  return rows;
+}
+function oadelDetail(rows){
+  if(filterP)return '';
+  const m=filterM;let tot={d:0,c:0,p:0},body='';
+  rows.filter(r=>r.ch).forEach(r=>{
+    const p=oadelPlan(r.ch);
+    const its=p.adv.filter(a=>!m||a.desde<=m).map(a=>{
+      const d=m?(a.desc[m]||0):Object.values(a.desc).reduce((x,v)=>x+v,0);
+      const cum=Object.entries(a.desc).reduce((x,[k,v])=>x+((!m||k<=m)?v:0),0);
+      return {a,d,cum,pend:r2(a.monto-cum)};
+    }).filter(x=>x.d>0||x.pend>0.5);
+    if(!its.length)return;
+    body+='<tr><td colspan="7" style="background:var(--soft,#F3F1EC)"><b>'+esc(r.label)+'</b></td></tr>';
+    its.forEach(x=>{
+      tot.d+=x.d;tot.c+=x.cum;tot.p+=x.pend;
+      body+='<tr><td>'+(x.a.r.fecha?fdate(x.a.r.fecha):'—')+'</td><td>'+esc(x.a.r.concepto||'Adelanto')+(x.pend<=0.5?' '+badge('Cancelado','ok'):'')+'</td><td class="num">'+money(x.a.monto)+'</td><td class="num">'+x.a.pct+'%</td><td class="num"><b>'+money(x.d)+'</b></td><td class="num">'+money(x.cum)+'</td><td class="num">'+(x.pend>0.5?money(x.pend):'—')+'</td></tr>';
+    });
+  });
+  if(!body)return '';
+  return '<div class="card" style="margin-top:12px"><h2>Detalle de otros adelantos descontados</h2><div class="sub">Cada adelanto se descuenta del sueldo según su porcentaje hasta cancelarse. "Descontado" es lo que se resta en '+(m?esc(mlabel(m)):'todo el período')+'.</div><div class="tbl"><table><thead><tr><th>Fecha</th><th>Concepto</th><th class="num">Monto</th><th class="num">% del sueldo</th><th class="num">Descontado</th><th class="num">Acumulado</th><th class="num">Pendiente</th></tr></thead><tbody>'+body+'</tbody><tfoot><tr><td colspan="4">Total</td><td class="num">'+money(tot.d)+'</td><td class="num">'+money(tot.c)+'</td><td class="num">'+money(tot.p)+'</td></tr></tfoot></table></div></div>';
+}
+function renderLiq(){
+  const D=V;let rows=liqRows(D);
+  if(filterC)rows=rows.filter(r=>chVal(r.ch)===filterC);
+  const opts=liqRows(D).map(r=>'<option value="'+esc(chVal(r.ch))+'"'+(chVal(r.ch)===filterC?' selected':'')+'>'+esc(r.label)+'</option>').join('');
+  const body=rows.map(r=>'<tr><td><b>'+esc(r.label)+'</b></td><td class="num">'+money(r.s.tf)+'</td><td class="num">'+money(r.s.com)+'</td><td class="num">'+money(r.c.adels)+'</td><td class="num">'+money(r.c.chofs)+'</td><td class="num"><b>'+money(r.s.sueldo)+'</b></td><td class="num">'+(r.od.desc>0||r.od.pend>0.5?money(r.od.desc)+(r.od.pend>0.5?'<br><small>Pendiente '+money(r.od.pend)+'</small>':''):'—')+'</td><td class="num">'+money(r.pagos)+'</td><td class="num"><b style="color:'+(r.saldo>0.5?'#9F1D1D':'#14532D')+'">'+money(r.saldo)+'</b></td><td>'+(r.saldo>0.5?badge('A pagar','warn'):(r.s.sueldo>0||r.pagos>0?badge('Al día','ok'):badge('—','mut')))+'</td><td class="acts"><button class="mini" data-act="recibo" data-ch="'+esc(chVal(r.ch))+'">Ver / imprimir</button></td></tr>').join('');
+  const t=rows.reduce((a,r)=>({s:a.s+r.s.sueldo,p:a.p+r.pagos,sa:a.sa+r.saldo,od:a.od+r.od.desc}),{s:0,p:0,sa:0,od:0});
+  const keep=V.pagos;
+  if(filterC)V.pagos=V.pagos.filter(r=>chVal(choferOf(r,'pagos'))===filterC);
+  const pagosHtml=renderTab('pagos');
+  V.pagos=keep;
+  return '<h2 style="margin-bottom:10px">Liquidación del chofer · '+(filterP?esc(filterP):'Todas las patentes')+' · '+(filterM?mlabel(filterM):'Todos los meses')+'</h2>'+
+   '<div class="mrow"><label for="cf">Chofer</label><select id="cf"><option value="">Todos</option>'+opts+'</select><button class="mini" style="width:auto;padding:0 14px;font-size:14px" data-act="expliq" type="button">Descargar liquidación (Excel)</button></div>'+
+   '<div class="card"><h2>Sueldo por chofer</h2><div class="sub">Sueldo = porcentaje del total de fletes − adelantos + tickets y peajes (adelantos, tickets y fletes se asignan por el chofer cargado en cada registro). Saldo = sueldo − descuento de otros adelantos − pagos registrados.</div>'+(filterP&&(S.oadel||[]).length?'<div class="alert a-info" style="margin:8px 0"><div>El descuento de otros adelantos se calcula sobre el sueldo total del chofer, por eso no se aplica cuando hay una patente seleccionada.</div></div>':'')+'<div class="tbl"><table><thead><tr><th>Chofer</th><th class="num">Total fletes</th><th class="num">% del total</th><th class="num">Adelantos</th><th class="num">Tickets y peajes</th><th class="num">Sueldo</th><th class="num">Desc. otros adelantos</th><th class="num">Pagado</th><th class="num">Saldo</th><th>Estado</th><th></th></tr></thead><tbody>'+(body||'<tr><td class="empty" colspan="11">Todavía no hay datos para liquidar en este período.</td></tr>')+'</tbody><tfoot><tr><td>Total</td><td></td><td></td><td></td><td></td><td class="num">'+money(t.s)+'</td><td class="num">'+money(t.od)+'</td><td class="num">'+money(t.p)+'</td><td class="num">'+money(t.sa)+'</td><td></td><td></td></tr></tfoot></table></div></div>'+oadelDetail(rows)+
+   '<h2 style="margin:16px 0 10px">Pagos registrados</h2>'+pagosHtml;
+}
+/* ---------- Parámetros ---------- */
+function renderParam(){
+  const mt=today().slice(0,7),ps=formPlates();
+  const vig=['']. concat(ps).map(p=>{const x=paramsFor(p,mt);return '<tr><td><b>'+esc(p||'Todas (valores por defecto)')+'</b></td><td class="num">'+x.ps+'%</td><td class="num">'+x.pf+'%</td></tr>';}).join('');
+  const chips=(S.choferes||[]).map(c=>'<span class="chip">'+esc(c)+' <button type="button" class="x" data-act="delch" data-ch="'+esc(c)+'" aria-label="Quitar chofer">✕</button></span>').join('')||'<span class="sub">Todavía no hay choferes cargados.</span>';
+  return '<h2 style="margin-bottom:10px">Parámetros</h2>'+
+   '<div class="card"><h2>Porcentajes vigentes hoy ('+esc(mlabel(mt))+')</h2><div class="sub">Si no cargás nada, se usa 20% de sueldo y 90% de fletes. Cada porcentaje rige desde el mes indicado en adelante, así los meses ya cerrados no cambian. Un valor por patente tiene prioridad sobre el de "Todas".</div><div class="tbl"><table><thead><tr><th>Patente</th><th class="num">% sueldo chofer</th><th class="num">% de fletes</th></tr></thead><tbody>'+vig+'</tbody></table></div></div>'+
+   '<div style="margin-top:12px">'+renderTab('params')+'</div>'+
+   '<div class="card" style="margin-top:12px"><h2>Choferes</h2><div class="sub">Se usan para asignar fletes, adelantos, tickets y pagos, y para liquidar el sueldo de cada uno.</div><div class="mrow"><input id="chn" placeholder="Nombre del chofer" style="width:240px"><button class="mini" style="width:auto;padding:0 14px;font-size:14px" data-act="addch" type="button">Agregar</button></div><div class="chips">'+chips+'</div></div>'+
+   '<div class="card" style="margin-top:12px"><h2>Doble conteo de fletes y facturas</h2><div class="sub">Si un viaje está cargado como flete y también facturado con la misma carta de porte, la factura se suma otra vez al Total fletes del sueldo. Activá esta opción para no sumar las facturas vinculadas a un flete.</div><div class="mrow"><button class="mini" style="width:auto;padding:0 14px;font-size:14px" data-act="toggledup" type="button">'+(S.evitarDup?'Desactivar: volver a sumarlas':'Activar: no sumar facturas vinculadas')+'</button><span class="sub">Estado actual: <b>'+(S.evitarDup?'activado':'desactivado')+'</b></span></div></div>';
+}
+/* ---------- Importar / Exportar ---------- */
+const IMPORT_TABS=[['fletes','Fletes'],['facts','Facturas'],['combs','Combustible'],['adels','Adelantos'],['chofs','Tickets y peajes'],['gastos','Otros gastos'],['venc','Vencimientos']];
+let impDest='fletes';
+function renderDatos(){
+  const prev=importPrev?'<div class="card" style="margin-top:12px"><h2>Vista previa de la importación</h2><div class="sub"><b>'+importPrev.rows.length+'</b> filas válidas'+(importPrev.skipped?' · <b>'+importPrev.skipped+'</b> omitidas por datos faltantes (en '+esc(importPrev.dest)+')':'')+(importPrev.unknown.length?' · columnas ignoradas: '+esc(importPrev.unknown.join(', ')):'')+'</div>'+(importPrev.rows.length?'<div class="tbl"><table><thead><tr>'+importPrev.keys.map(k=>'<th>'+esc(k)+'</th>').join('')+'</tr></thead><tbody>'+importPrev.rows.slice(0,5).map(r=>'<tr>'+importPrev.keys.map(k=>'<td>'+esc(r[k]??'')+'</td>').join('')+'</tr>').join('')+'</tbody></table></div><div class="sub">Se muestran las primeras 5.</div><div class="mrow"><button class="add" data-act="doimport" type="button">Importar '+importPrev.rows.length+' filas</button><button class="mini" style="width:auto;padding:0 14px;font-size:14px" data-act="cancelimport" type="button">Cancelar</button></div>':'<div class="sub">No se encontró ninguna fila para importar. Revisá que la primera fila tenga los nombres de las columnas (podés bajar la plantilla).</div>')+'</div>':'';
+  return '<h2 style="margin-bottom:10px">Importar / Exportar</h2>'+
+   '<div class="card"><h2>Exportar a Excel</h2><div class="sub">'+(DL?'Se descarga un archivo '+(typeof XLSX!=='undefined'?'.xlsx':'compatible con Excel (.csv)')+' que podés pasar a contabilidad.':'La descarga no está disponible en esta vista.')+'</div><div class="mrow"><button class="mini" style="width:auto;padding:0 14px;font-size:14px" data-act="exp-res" type="button">Resumen mensual por patente</button><button class="mini" style="width:auto;padding:0 14px;font-size:14px" data-act="exp-all" type="button">Todos los datos cargados</button></div></div>'+
+   '<div class="card" style="margin-top:12px"><h2>Importar desde Excel o CSV</h2><div class="sub">La primera fila debe tener los nombres de las columnas (igual que en los formularios). Bajá la plantilla para ver cuáles son. Las fechas pueden ser 31/12/2026 o 2026-12-31 y los importes pueden llevar punto de miles y coma decimal.</div><div class="mrow"><select id="impdest" style="width:220px">'+IMPORT_TABS.map(a=>'<option value="'+a[0]+'"'+(a[0]===impDest?' selected':'')+'>'+a[1]+'</option>').join('')+'</select><button class="mini" style="width:auto;padding:0 14px;font-size:14px" data-act="tpl" type="button">Descargar plantilla</button><input id="impfile" type="file" accept=".csv,.xlsx,.xls,text/csv"></div></div>'+prev;
+}
+/* ---------- Recibo / liquidación del chofer: ver, imprimir, PDF ---------- */
+function reciboModel(ch){
+  const D=subset(filterP,filterM),r=liqRows(D).find(x=>chVal(x.ch)===ch);
+  if(!r)return null;
+  const per=filterM?mlabel(filterM):'Todos los meses',pat=filterP||'Todas las patentes';
+  const pr=filterP?paramsFor(filterP,filterM||today().slice(0,7)):null;
+  const rows=[];
+  const add=(t,a,b)=>rows.push({t,a,b});
+  add('h','Cálculo del sueldo');
+  add('r','Total fletes'+(pr?' ('+pctLabel(pr.pf)+' de fletes + facturado)':''),money(r.s.tf));
+  add('r',pctLabel(r.s.ps)+' del total de fletes',money(r.s.com));
+  add('r','- Adelantos',money(r.c.adels));
+  r.sub.adels.forEach(x=>add('s',fdate(x.fecha)+' · '+(x.concepto||x.transporte||'Adelanto'),money(x.monto)));
+  add('r','+ Tickets y peajes',money(r.c.chofs));
+  r.sub.chofs.forEach(x=>add('s',fdate(x.fecha)+' · '+[x.tipo,x.detalle].filter(Boolean).join(' '),money(x.monto)));
+  add('t','= Sueldo',money(r.s.sueldo));
+  if(r.od&&(r.od.desc>0||r.od.pend>0.5)){
+    add('r','- Descuento de otros adelantos',money(r.od.desc));
+    r.od.items.forEach(x=>add('s',(x.a.r.fecha?fdate(x.a.r.fecha)+' · ':'')+(x.a.r.concepto||'Adelanto')+' ('+x.a.pct+'% del sueldo)',money(x.d)));
+    if(r.od.pend>0.5)add('s','Saldo pendiente de otros adelantos',money(r.od.pend));
+  }
+  add('h','Pagos realizados');
+  if(r.sub.pagos.length)r.sub.pagos.forEach(x=>add('r',fdate(x.fecha)+' · '+(x.nota||'Pago'),money(x.monto)));
+  else add('r','Sin pagos registrados','—');
+  add('r','Total pagado',money(r.pagos));
+  add('t','Saldo a pagar',money(r.saldo));
+  return {nombre:r.label,per,pat,rows};
+}
+function reciboBody(m){
+  return '<h1>Liquidación de sueldo</h1><div class="rc-meta">Chofer: <b>'+esc(m.nombre)+'</b> · Período: <b>'+esc(m.per)+'</b> · Patente: <b>'+esc(m.pat)+'</b></div><table class="rc-t">'+
+    m.rows.map(x=>x.t==='h'?'<tr><th colspan="2">'+esc(x.a)+'</th></tr>':'<tr class="rc-'+(x.t==='t'?'tot':x.t)+'"><td>'+esc(x.a)+'</td><td class="n">'+esc(x.b)+'</td></tr>').join('')+
+    '</table><div class="rc-firma"><div>Firma del chofer</div><div>Firma del titular</div></div>';
+}
+let reciboCh=null;
+function showRecibo(ch){
+  const m=reciboModel(ch);if(!m)return;
+  reciboCh=ch;
+  let ov=document.getElementById('rcb');
+  if(!ov){ov=document.createElement('div');ov.id='rcb';document.body.appendChild(ov);}
+  ov.innerHTML='<div class="rc-bar"><button class="add" type="button" data-rc="print">Imprimir</button><button class="mini" type="button" data-rc="pdf">Descargar PDF</button><button class="mini" type="button" data-rc="close">Cerrar</button><span class="rc-hint" id="rchint"></span></div><div class="rc-paper">'+reciboBody(m)+'</div>';
+  ov.style.display='block';document.body.classList.add('rc-open');
+}
+function closeRecibo(){const ov=document.getElementById('rcb');if(ov)ov.style.display='none';document.body.classList.remove('rc-open');reciboCh=null;}
+function pdfRecibo(){
+  const m=reciboModel(reciboCh),hint=document.getElementById('rchint');
+  if(!m)return;
+  if(!(window.jspdf&&window.jspdf.jsPDF)){if(hint)hint.textContent='No se pudo cargar el generador de PDF. Usá Imprimir y elegí "Guardar como PDF".';return;}
+  const doc=new window.jspdf.jsPDF({unit:'mm',format:'a4'}),W=210,L=18,R=W-18;
+  const clean=s=>String(s).replace(/[−–—]/g,'-').replace(/[^\x20-\xFF]/g,'');
+  let y=22;
+  doc.setFont('helvetica','bold');doc.setFontSize(18);doc.text('Liquidación de sueldo',L,y);y+=8;
+  doc.setFont('helvetica','normal');doc.setFontSize(11);
+  doc.text(clean('Chofer: '+m.nombre+'   Período: '+m.per+'   Patente: '+m.pat),L,y);y+=10;
+  m.rows.forEach(x=>{
+    if(y>270){doc.addPage();y=22;}
+    if(x.t==='h'){y+=3;doc.setFont('helvetica','bold');doc.setFontSize(11);doc.text(clean(x.a).toUpperCase(),L,y);y+=1.5;doc.setDrawColor(150);doc.line(L,y,R,y);y+=5.5;return;}
+    const sub=x.t==='s',tot=x.t==='t';
+    doc.setFont('helvetica',tot?'bold':'normal');doc.setFontSize(sub?9:(tot?12:11));
+    if(tot){doc.setDrawColor(20);doc.line(L,y-4.5,R,y-4.5);}
+    doc.text(clean((sub?'    ':'')+x.a),L,y);doc.text(clean(x.b),R,y,{align:'right'});y+=sub?5:6.2;
+  });
+  y=Math.max(y+30,235);if(y>270){doc.addPage();y=60;}
+  doc.setDrawColor(20);doc.line(L,y,L+70,y);doc.line(R-70,y,R,y);
+  doc.setFont('helvetica','normal');doc.setFontSize(10);doc.text('Firma del chofer',L+35,y+5,{align:'center'});doc.text('Firma del titular',R-35,y+5,{align:'center'});
+  const name='liquidacion-'+clean(m.nombre).normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^\w-]+/g,'_')+'-'+(filterM||'todos')+'.pdf';
+  saveFile(name,new Uint8Array(doc.output('arraybuffer')));
+}
+document.addEventListener('click',e=>{
+  const b=e.target.closest&&e.target.closest('[data-rc]');if(!b)return;
+  const a=b.dataset.rc;
+  if(a==='close')closeRecibo();
+  else if(a==='pdf')pdfRecibo();
+  else if(a==='print'){const h=document.getElementById('rchint');try{window.print();}catch(err){if(h)h.textContent='No se pudo abrir la impresión desde esta vista. Descargá el PDF e imprimilo.';}}
+});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&reciboCh!==null)closeRecibo();});
+/* ---------- Otros adelantos: se descuentan del sueldo según un % hasta cancelarse ---------- */
+const OADEL_HEAD=['id','fecha','patente','chofer','concepto','monto','pct','desde','foto','ts','por','mod'];
+let OCACHE={};
+const r2=x=>Math.round(x*100)/100;
+function oadelPlan(ch){
+  if(OCACHE[ch])return OCACHE[ch];
+  const adv=(S.oadel||[]).filter(r=>String(r.chofer||'')===ch&&n(r.monto)>0&&n(r.pct)>0)
+    .map(r=>({r,id:String(r.id),desde:String(r.desde||monthOf(r)||'').slice(0,7),rem:n(r.monto),monto:n(r.monto),pct:Math.min(100,n(r.pct)),desc:{}}))
+    .sort((a,b)=>a.desde.localeCompare(b.desde)||String(a.r.fecha).localeCompare(String(b.r.fecha))||(a.r.ts||0)-(b.r.ts||0));
+  const byMonth={};
+  if(adv.length){
+    const sub=subChofer(subset('',''),ch);
+    const ms=[...new Set(['fletes','facts','adels','chofs'].reduce((a,k)=>a.concat(sub[k].map(monthOf)),[]).filter(m=>/^\d{4}-\d{2}$/.test(m)))].sort();
+    ms.forEach(m=>{
+      const Dm={};FIN.forEach(k=>{Dm[k]=(sub[k]||[]).filter(r=>monthOf(r)===m);});
+      const base=Math.max(0,sueldoD(Dm).sueldo);let avail=base;
+      adv.forEach(a=>{
+        if(a.desde>m||a.rem<0.005||avail<0.005)return;
+        const d=r2(Math.min(a.rem,base*a.pct/100,avail));
+        if(d<=0)return;
+        a.rem=r2(a.rem-d);avail=r2(avail-d);a.desc[m]=d;byMonth[m]=r2((byMonth[m]||0)+d);
+      });
+    });
+  }
+  const total=r2(Object.values(byMonth).reduce((s,x)=>s+x,0));
+  return OCACHE[ch]={adv,byMonth,total,monto:r2(adv.reduce((s,a)=>s+a.monto,0)),pend:r2(adv.reduce((s,a)=>s+a.rem,0))};
+}
+/* descuento y saldo pendiente para un período (mes 'YYYY-MM' o todos si m vacío) */
+function oadelPeriod(ch,m){
+  const p=oadelPlan(ch);
+  if(!p.adv.length)return {desc:0,pend:0,monto:0,items:[]};
+  const inP=a=>!m||a.desde<=m;
+  const upTo=a=>Object.entries(a.desc).reduce((s,[k,v])=>s+((!m||k<=m)?v:0),0);
+  const desc=m?(p.byMonth[m]||0):p.total;
+  const adv=p.adv.filter(inP);
+  const pend=r2(adv.reduce((s,a)=>s+a.monto-upTo(a),0));
+  const items=p.adv.map(a=>({a,d:m?(a.desc[m]||0):Object.values(a.desc).reduce((s,v)=>s+v,0)})).filter(x=>x.d>0);
+  return {desc,pend,monto:r2(adv.reduce((s,a)=>s+a.monto,0)),items};
+}
+const oadelItem=r=>{const p=oadelPlan(String(r.chofer||''));return p.adv.find(a=>a.id===String(r.id))||null;};
+/* ---------- Usuarios, sesiones y permisos ---------- */
+let CUENTAS=[],ME=null,USERS=[],SESS=[],uForm=null,uEditId=null,uMsg='',SESSION_ID=null;
+const ADMIN_ONLY_TABS=['usuarios'];
+const hex=b=>[...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,'0')).join('');
+const rndHex=n=>{const a=new Uint8Array(n);crypto.getRandomValues(a);return hex(a);};
+const te=new TextEncoder();
+const sha=async s=>hex(await crypto.subtle.digest('SHA-256',te.encode(s)));
+async function derive(pw,salt){const k=await crypto.subtle.importKey('raw',te.encode(pw),'PBKDF2',false,['deriveBits']);return hex(await crypto.subtle.deriveBits({name:'PBKDF2',salt:te.encode(salt),iterations:100000,hash:'SHA-256'},k,256));}
+const passHash=async(pw,salt)=>sha(await derive(pw,salt));
+const nowStr=()=>{const d=new Date();return d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate())+' '+pad(d.getHours())+':'+pad(d.getMinutes());};
+const devName=()=>{const u=navigator.userAgent||'';const os=/iPhone/.test(u)?'iPhone':/iPad/.test(u)?'iPad':/Android/.test(u)?'Android':/Windows/.test(u)?'Windows':/Mac/.test(u)?'Mac':/Linux/.test(u)?'Linux':'Dispositivo';const br=/Edg\//.test(u)?'Edge':/OPR\//.test(u)?'Opera':/Firefox\//.test(u)?'Firefox':/Chrome\/|CriOS/.test(u)?'Chrome':/Safari\//.test(u)?'Safari':'Navegador';return os+' · '+br;};
+const csv=s=>String(s||'').split(',').map(x=>x.trim()).filter(Boolean);
+
+/* ----- licencias: vigencia por usuario ----- */
+const LIC_MSG='Licencia vencida. Por favor renovar para seguir teniendo acceso.';
+const hoyStr=()=>{const d=new Date();return d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());};
+function addMesesStr(ymd,m){const p=ymd.split('-').map(Number);let mo=p[1]-1+m;const y=p[0]+Math.floor(mo/12);mo=((mo%12)+12)%12;const last=new Date(y,mo+1,0).getDate();return y+'-'+pad(mo+1)+'-'+pad(Math.min(p[2],last));}
+const fmtFecha=s=>{const p=String(s||'').split('-');return p.length===3?p[2]+'/'+p[1]+'/'+p[0]:'';};
+function licDias(l){l=String(l||'').trim();if(!l)return null;return Math.round((new Date(l+'T12:00:00')-new Date(hoyStr()+'T12:00:00'))/864e5);}
+const licVencida=u=>{if(!u||u.rol==='admin')return false;const d=licDias(u.licencia);return d!==null&&d<0;};
+const licBase=l=>{l=String(l||'').trim();return l&&l>hoyStr()?l:hoyStr();};
+function licBadge(u){
+  if(u.rol==='admin')return '<small>No vence</small>';
+  const d=licDias(u.licencia);
+  if(d===null)return badge('Sin vencimiento','mut');
+  if(d<0)return badge('Vencida','bad')+'<br><small>desde '+fmtFecha(u.licencia)+'</small>';
+  return badge(d<=7?'Vence pronto':'Vigente',d<=7?'warn':'ok')+'<br><small>hasta '+fmtFecha(u.licencia)+' ('+(d===0?'hoy':d+(d===1?' día':' días'))+')</small>';
+}
+function licAviso(){
+  if(!ME||ME.rol==='admin')return;
+  const d=licDias(ME.licencia);
+  if(d!==null&&d>=0&&d<=7)toast('Tu licencia vence '+(d===0?'hoy':d===1?'mañana':'en '+d+' días')+'. Consultá para renovarla.');
+}
+function licBlock(msg,wait){
+  return new Promise(res=>{
+    const o=overlay('<div class="warnbox" style="margin:10px 0"><b>'+esc(msg||LIC_MSG)+'</b></div><div class="sub" style="margin-bottom:12px">Cuando el administrador renueve tu licencia vas a poder ingresar de nuevo.</div><button class="mini" type="button" id="licgo">Ya renové, volver a ingresar</button>');
+    o.querySelector('#licgo').onclick=()=>{if(wait){closeOverlay();res();}else reLogin();};
+  });
+}
+/* volver a la pantalla de ingreso sin recargar la página (recargar dejaba la pantalla en blanco) */
+let reLogging=false;
+async function reLogin(msg){
+  if(reLogging)return;reLogging=true;
+  try{
+    lsSet('camion-tk','');if(typeof TOKEN!=='undefined')TOKEN='';
+    ME=null;SESSION_ID=null;logoutAsk=false;USERS=[];SESS=[];uForm=null;uEditId=null;uMsg='';
+    LISTS.forEach(k=>{S[k]=[];});S.patentes=[];S.choferes=[];S.patente='';
+    const v=document.getElementById('view');if(v)v.innerHTML='';
+    await loginScreen(false,msg);
+    tab=firstTab();
+    setStatus('Leyendo datos…');
+    try{await Promise.all(LISTS.map(k=>readColl(k)).concat([readConfig()]));setSynced();}catch(e){setStatus(connMsg(e));}
+    if(canManageUsers()){try{await loadAuth();}catch(e){}}
+    renderTabs();render();licAviso();
+  }finally{reLogging=false;if(typeof sesionPerdida!=='undefined')sesionPerdida=false;}
+}
+const LIC_BTNS=(attr,id)=>[1,3,6,12].map(m=>'<button class="mini" type="button" data-ua="'+attr+'"'+(id?' data-uid="'+esc(id)+'"':'')+' data-m="'+m+'">+'+m+(m===1?' mes':' meses')+'</button>').join(' ');
+/* ----- avisos propios (alert/confirm pueden estar bloqueados en la página publicada) ----- */
+let logoutAsk=false;
+function toast(m){
+  let t=document.getElementById('toast');
+  if(!t){t=document.createElement('div');t.id='toast';t.style.cssText='position:fixed;left:50%;bottom:20px;transform:translateX(-50%);max-width:92vw;background:#16212B;color:#fff;padding:12px 16px;border-radius:10px;font-size:14px;z-index:10000;box-shadow:0 6px 20px rgba(0,0,0,.3)';document.body.appendChild(t);}
+  t.textContent=String(m);t.style.display='block';clearTimeout(t._h);t._h=setTimeout(()=>{t.style.display='none';},6000);
+}
+window.alert=toast;
+/* ----- permisos ----- */
+const isAdmin=()=>!ME||ME.rol==='admin';
+const canManageUsers=()=>!ME||ME.rol==='admin'||ME.rol==='normal';
+const visUsers=()=>isAdmin()?USERS:USERS.filter(u=>u.rol==='restringido'&&(String(u.cuenta||'').trim()||'main')===(ME.cuenta||'main'));
+function canTab(k){
+  if(!ME||ME.rol==='admin')return true;
+  if(k==='usuarios')return ME.rol==='normal';
+  if(ME.rol==='normal')return true;
+  return ME.pestanas.includes(k);
+}
+function perm(a){
+  if(!ME||ME.rol==='admin')return true;
+  if(a==='admin')return false;
+  if(a==='config')return ME.rol==='normal';
+  const p=ME.permiso||(ME.rol==='normal'?'total':'ver');
+  if(a==='add')return p!=='ver';
+  if(a==='edit')return p==='editar'||p==='total';
+  if(a==='del')return p==='total';
+  return false;
+}
+const CH_LISTS=['fletes','adels','chofs','pagos','oadel'];
+function inScope(k,r){
+  if(!ME||ME.rol==='admin')return true;
+  if(ME.patentes.length){
+    const p=normP(r.patente);
+    if(p?!ME.patentes.map(normP).includes(p):!(k==='params'))return false;
+  }
+  if(ME.chofer&&CH_LISTS.includes(k)&&String(r.chofer||'').trim()!==ME.chofer)return false;
+  return true;
+}
+const scopePlates=a=>(!ME||ME.rol==='admin'||!ME.patentes.length)?a:a.filter(p=>ME.patentes.map(normP).includes(normP(p)));
+const firstTab=()=>Object.keys(NAMES).find(canTab)||'resumen';
+const rolName=r=>({admin:'Administrador',normal:'Usuario',restringido:'Acceso limitado'}[r]||r);
+function meOf(u){
+  return {id:u.id,usuario:u.usuario,nombre:u.nombre||u.usuario,rol:u.rol||'restringido',permiso:u.permiso||'',pestanas:csv(u.pestanas),patentes:csv(u.patentes),chofer:String(u.chofer||'').trim(),licencia:u.rol==='admin'?'':String(u.licencia||'').trim()};
+}
+/* ----- pantalla de ingreso ----- */
+function overlay(html){
+  let o=document.getElementById('authov');
+  if(!o){o=document.createElement('div');o.id='authov';o.style.cssText='position:fixed;inset:0;z-index:9999;background:#F3F1EC;display:flex;align-items:flex-start;justify-content:center;overflow:auto;padding:24px 16px';document.body.appendChild(o);}
+  o.innerHTML='<div class="card" style="max-width:420px;width:100%;margin-top:6vh"><h2 style="margin-bottom:4px">Cuaderno de Ruta</h2>'+html+'</div>';
+  return o;
+}
+const closeOverlay=()=>{const o=document.getElementById('authov');if(o)o.remove();};
+
+/* ----- ingreso: solo usuario y contraseña ----- */
+const NOMAS=()=>{};
+function loginScreen(first,msg0){
+  RECORDAR=lsGet('camion-rec')!=='0';
+  return new Promise(resolve=>{
+    const draw=(msg)=>{
+      const o=overlay('<div class="sub" style="margin-bottom:12px">'+(first?'Primer ingreso: creá el usuario administrador.':'Ingresá con tu usuario y contraseña.')+'</div>'+
+        (msg?'<div class="warnbox" style="margin-bottom:10px">'+esc(msg)+'</div>':'')+
+        '<div style="display:grid;gap:10px"><div><label for="lu">Usuario</label><input id="lu" autocomplete="username" autocapitalize="none" spellcheck="false"></div>'+
+        (first?'<div><label for="ln">Tu nombre</label><input id="ln" autocomplete="name"></div>':'')+
+        '<div><label for="lp">Contraseña</label><input id="lp" type="password" autocomplete="'+(first?'new-password':'current-password')+'"></div>'+
+        (first?'<div><label for="lp2">Repetir contraseña</label><input id="lp2" type="password" autocomplete="new-password"></div>':'')+
+        '<label class="chk" style="display:flex;align-items:center;gap:8px"><input type="checkbox" id="lrec"'+(RECORDAR?' checked':'')+'> Recordarme en este dispositivo</label>'+
+        '<button class="mini" id="lgo" type="button" style="height:44px">'+(first?'Crear administrador':'Ingresar')+'</button>'+
+        '<div class="sub">'+(first?'Esta contraseña es la del administrador. Mínimo 6 caracteres.':'Sin el tilde, la sesión se cierra al cerrar el navegador (usalo en equipos compartidos).')+'</div></div>');
+      const go=async()=>{
+        const un=o.querySelector('#lu').value.trim(),pw=o.querySelector('#lp').value;
+        const btn=o.querySelector('#lgo');
+        if(!un||!pw){draw('Completá usuario y contraseña.');return;}
+        if(first){
+          if(pw.length<6){draw('La contraseña debe tener al menos 6 caracteres.');return;}
+          if(pw!==o.querySelector('#lp2').value){draw('Las contraseñas no coinciden.');return;}
+        }
+        RECORDAR=o.querySelector('#lrec').checked;lsSet('camion-rec',RECORDAR?'':'0');
+        btn.disabled=true;btn.textContent='Verificando…';
+        try{
+          let r;
+          if(first){
+            const salt=rndHex(16);
+            r=await api({a:'setup',usuario:un,nombre:o.querySelector('#ln').value.trim()||un,salt,derived:await derive(pw,salt),dispositivo:devName(),recordar:RECORDAR});
+          }else{
+            const s=await api({a:'salt',usuario:un});
+            r=await api({a:'login',usuario:un,derived:await derive(pw,s.salt),dispositivo:devName(),recordar:RECORDAR});
+          }
+          TOKEN=r.token;lsSet('camion-tk',r.token);ME=meOf(r.me);SESSION_ID=r.sid;closeOverlay();resolve();
+        }catch(e){draw(e&&e.code==='red'?e.message:(e&&e.message)||'No se pudo ingresar.');}
+      };
+      o.querySelector('#lgo').onclick=go;
+      o.querySelectorAll('input').forEach(i=>{i.onkeydown=ev=>{if(ev.key==='Enter')go();};});
+      const f=o.querySelector('#lu');if(f)f.focus();
+    };
+    draw(msg0||'');
+  });
+}
+async function authGate(boot){await authGate0(boot);licAviso();}
+async function authGate0(boot){
+  if(!boot.hasUsers){await loginScreen(true);return;}
+  if(boot.licVencida){TOKEN='';lsSet('camion-tk','');await loginScreen(false,boot.licMsg||LIC_MSG);return;}
+  if(boot.me&&TOKEN){ME=meOf(boot.me);SESSION_ID=boot.sid;return;}
+  if(TOKEN){TOKEN='';lsSet('camion-tk','');}
+  await loginScreen(false);
+}
+async function revalidate(){
+  if(!ME)return;
+  const r=await api({a:'me'});
+  const n=meOf(r.me);
+  if(canManageUsers()){try{await loadAuth();if(tab==='usuarios'&&!uForm)render();}catch(e){}}
+  if(JSON.stringify(n)!==JSON.stringify(ME)){ME=n;if(!canTab(tab))tab=firstTab();}
+}
+async function logout(){
+  try{await api({a:'logout'});}catch(e){}
+  await reLogin();
+}
+async function loadAuth(){
+  const r=await api({a:'users'});USERS=r.users||[];SESS=r.sessions||[];CUENTAS=r.cuentas||[];
+  if(ACC&&ACC!=='main'&&!CUENTAS.some(c=>c.id===ACC)){ACC='';lsSet('camion-acc','');}
+}
+const cuentaNombre=id=>{const c=CUENTAS.find(x=>x.id===(id||'main'));return c?c.nombre:(id||'main');};
+function accSel(){
+  if(!ME||ME.rol!=='admin')return '';
+  const cur=ACC||'main',L=CUENTAS.length?CUENTAS:[{id:'main',nombre:'Principal'}];
+  return ' <label for="accsel" style="margin-left:6px">Cuenta:</label> <select id="accsel" style="height:30px;font-size:13px;max-width:220px'+(cur!=='main'?';border:2px solid #C2410C':'')+'">'+L.map(c=>'<option value="'+esc(c.id)+'"'+(c.id===cur?' selected':'')+'>'+esc(c.nombre)+'</option>').join('')+'</select>';
+}
+/* cambio de cuenta sin recargar la página (recargar dejaba la pantalla en blanco) */
+document.getElementById('vm').addEventListener('change',async e=>{
+  if(e.target.id!=='accsel')return;
+  ACC=e.target.value==='main'?'':e.target.value;lsSet('camion-acc',ACC);
+  S.patente='';LISTS.forEach(k=>{S[k]=[];});S.patentes=[];S.choferes=[];
+  setStatus('Cambiando de cuenta…');render();
+  try{await Promise.all(LISTS.map(k=>readColl(k)).concat([readConfig()]));setSynced();}
+  catch(err){setStatus(connMsg(err));}
+  renderTabs();render();
+});
+async function saveUser(){
+  const f=uForm;if(!f)return;
+  if(!isAdmin()){f.rol='restringido';f.cuenta=ME.cuenta||'main';}
+  f.usuario=(f.usuario||'').trim();
+  if(!f.usuario){uMsg='Falta el nombre de usuario.';render();return;}
+  if(!uEditId&&(f.clave||'').length<6){uMsg='La contraseña debe tener al menos 6 caracteres.';render();return;}
+  if(f.clave&&f.clave.length<6){uMsg='La contraseña debe tener al menos 6 caracteres.';render();return;}
+  const u={id:uEditId||'',licencia:isAdmin()?(f.rol==='admin'?'':(f.licencia||'')):undefined,cuenta:f.cuenta||'nueva',usuario:f.usuario,nombre:f.nombre||f.usuario,rol:f.rol,permiso:f.permiso,pestanas:f.pestanas,patentes:f.patentes,chofer:f.chofer||''};
+  try{
+    if(f.clave){u.salt=rndHex(16);u.derived=await derive(f.clave,u.salt);}
+    await api({a:'userSave',user:u});
+    await loadAuth();uForm=null;uEditId=null;uMsg='';render();
+  }catch(e){uMsg='No se pudo guardar: '+(e&&e.message||e&&e.code||'error');render();}
+}
+/* ----- panel de administración ----- */
+const UTABS=()=>Object.keys(NAMES).filter(k=>!ADMIN_ONLY_TABS.includes(k));
+function blankU(){return {licencia:'',cuenta:'nueva',usuario:'',nombre:'',clave:'',rol:isAdmin()?'normal':'restringido',permiso:'',pestanas:[],patentes:[],chofer:'',activo:'SI'};}
+function renderUsuarios(){
+  if(!canManageUsers())return '<div class="card">Solo el administrador o un usuario normal pueden ver esta sección.</div>';
+  const f=uForm||null;
+  const rows=visUsers().map(u=>{
+    const act=String(u.activo).toUpperCase()!=='NO';
+    const resumen=u.rol==='admin'?'Todo':(csv(u.pestanas).length?csv(u.pestanas).map(k=>NAMES[k]||k).join(', '):(u.rol==='normal'?'Todas las operativas':'—'));
+    return '<tr><td><b>'+esc(u.usuario)+'</b><br><small>'+esc(u.nombre||'')+'</small></td><td>'+esc(rolName(u.rol))+'</td><td>'+(u.rol==='admin'?'Total':esc(u.permiso||(u.rol==='normal'?'total':'ver')))+'</td><td>'+esc(resumen)+(u.rol==='admin'?'':'<br><small>Cuenta: '+esc(cuentaNombre(u.cuenta))+'</small>')+(csv(u.patentes).length?'<br><small>Patentes: '+esc(csv(u.patentes).join(', '))+'</small>':'')+(u.chofer?'<br><small>Chofer: '+esc(u.chofer)+'</small>':'')+'</td>'+(isAdmin()?'<td>'+licBadge(u)+(u.rol==='admin'?'':'<div style="margin-top:4px"><small>Renovar:</small> '+LIC_BTNS('renew',u.id)+'</div>')+'</td>':'')+'<td>'+(act?badge('Activo','ok'):badge('Bloqueado','bad'))+'</td>'+
+      '<td class="acts"><button class="mini" data-ua="edit" data-uid="'+esc(u.id)+'">Editar</button> <button class="mini'+(act?' del':'')+'" data-ua="toggle" data-uid="'+esc(u.id)+'">'+(act?'Bloquear':'Activar')+'</button></td></tr>';
+  }).join('');
+  const ps=formPlates();
+  let form='';
+  if(f){
+    const chk=(name,val,on)=>'<label class="chk"><input type="checkbox" data-uf="'+name+'" value="'+esc(val)+'"'+(on?' checked':'')+'> '+esc(NAMES[val]||val)+'</label>';
+    const lim=f.rol!=='admin';
+    form='<div class="card'+(uEditId?' editing-card':'')+'"><h2>'+(uEditId?'Editar usuario':'Nuevo usuario')+'</h2>'+(uMsg?'<div class="warnbox">'+esc(uMsg)+'</div>':'')+
+     '<div class="fields"><div><label for="uf-usuario">Usuario</label><input id="uf-usuario" data-uf="usuario" value="'+esc(f.usuario)+'" autocomplete="off" autocapitalize="none"></div>'+
+     '<div><label for="uf-nombre">Nombre</label><input id="uf-nombre" data-uf="nombre" value="'+esc(f.nombre)+'"></div>'+
+     '<div><label for="uf-clave">Clave'+(uEditId?' (vacío = no cambiar)':'')+'</label><input id="uf-clave" type="text" data-uf="clave" value="'+esc(f.clave)+'" autocomplete="off"></div>'+
+     (isAdmin()?'<div><label for="uf-rol">Categoría</label><select id="uf-rol" data-uf="rol"><option value="admin"'+(f.rol==='admin'?' selected':'')+'>Administrador (todo)</option><option value="normal"'+(f.rol==='normal'?' selected':'')+'>Usuario normal</option><option value="restringido"'+(f.rol==='restringido'?' selected':'')+'>Acceso limitado</option></select></div>':'')+
+     (lim&&isAdmin()?'<div style="grid-column:1/-1"><label for="uf-licencia">Licencia: válida hasta (vacío = sin vencimiento)</label><input id="uf-licencia" type="date" data-uf="licencia" value="'+esc(f.licencia||'')+'" style="max-width:200px"><div style="margin-top:6px"><small>Sumar desde el vencimiento vigente (o desde hoy):</small> '+LIC_BTNS('lfm')+' <button class="mini" type="button" data-ua="lfm" data-m="0">Sin vencimiento</button></div><div class="sub">Al vencer, el usuario ve «Licencia vencida» y no puede ingresar hasta que la renueves.</div></div>':'')+
+     (lim&&isAdmin()?'<div style="grid-column:1/-1"><label for="uf-cuenta">Cuenta de datos</label><select id="uf-cuenta" data-uf="cuenta"><option value="nueva"'+(f.cuenta==='nueva'?' selected':'')+'>Usuario nuevo: cuenta propia, vacía y separada de las demás</option>'+CUENTAS.map(c=>'<option value="'+esc(c.id)+'"'+(f.cuenta===c.id?' selected':'')+'>Vinculado a: '+esc(c.nombre)+'</option>').join('')+'</select><div class="sub">Los usuarios de distintas cuentas no ven los datos de las otras. Solo el administrador ve y gestiona todas.</div></div>':'')+
+     (lim?'<div><label for="uf-permiso">Qué puede hacer</label><select id="uf-permiso" data-uf="permiso">'+[['ver','Solo ver'],['cargar','Ver y cargar nuevos'],['editar','Ver, cargar y editar'],['total','Ver, cargar, editar y borrar']].map(o=>'<option value="'+o[0]+'"'+((f.permiso||(f.rol==='normal'?'total':'ver'))===o[0]?' selected':'')+'>'+o[1]+'</option>').join('')+'</select></div>':'')+
+     (f.rol==='restringido'?'<div style="grid-column:1/-1"><label>Pestañas que puede ver</label><div class="chks">'+UTABS().map(k=>chk('pestanas',k,f.pestanas.includes(k))).join('')+'</div></div>':'')+
+     (lim?'<div style="grid-column:1/-1"><label>Patentes que puede ver (ninguna marcada = todas)</label><div class="chks">'+(ps.length?ps.map(p=>chk('patentes',p,f.patentes.map(normP).includes(p))).join(''):'<small>Todavía no hay patentes cargadas.</small>')+'</div></div>':'')+
+     (lim?'<div><label for="uf-chofer">Es el chofer (solo ve lo suyo)</label><select id="uf-chofer" data-uf="chofer"><option value="">— No, ve todos —</option>'+(S.choferes||[]).map(c=>'<option'+(f.chofer===c?' selected':'')+'>'+esc(c)+'</option>').join('')+'</select></div>':'')+
+     '</div><div class="row" style="margin-top:12px"><div></div><div style="display:flex;gap:8px"><button class="mini" data-ua="save" type="button">'+(uEditId?'Guardar cambios':'Crear usuario')+'</button><button class="mini" data-ua="cancel" type="button">Cancelar</button></div></div></div>';
+  }else form='<div style="margin:8px 0"><button class="mini" data-ua="new" type="button">+ Nuevo usuario</button></div>';
+  const visIds=new Set(visUsers().map(u=>String(u.id)));
+  const vivas=SESS.filter(s=>visIds.has(String(s.usuarioId))&&String(s.activa).toUpperCase()!=='NO'&&String(s.vence)>nowStr()).sort((a,b)=>String(b.ultimo).localeCompare(String(a.ultimo)));
+  const srows=vivas.map(s=>'<tr><td><b>'+esc(s.usuario)+'</b>'+(String(s.id)===String(SESSION_ID)?' <small>(esta)</small>':'')+'</td><td>'+esc(s.dispositivo||'')+'</td><td>'+esc(s.inicio||'')+'</td><td>'+esc(s.ultimo||'')+'</td><td class="acts"><button class="mini del" data-ua="kill" data-sid="'+esc(s.id)+'">Cerrar</button></td></tr>').join('')||'<tr><td class="empty" colspan="5">No hay sesiones abiertas.</td></tr>';
+  return '<h2 style="margin-bottom:10px">Usuarios</h2>'+(isAdmin()?'':'<div class="sub" style="margin-bottom:8px">Podés crear y administrar usuarios de acceso limitado. Solo ven y modifican lo que vos les habilites.</div>')+form+
+   '<div class="card"><h2>Usuarios cargados</h2><div class="tbl"><table><thead><tr><th>Usuario</th><th>Categoría</th><th>Permiso</th><th>Acceso</th>'+(isAdmin()?'<th>Licencia</th>':'')+'<th>Estado</th><th></th></tr></thead><tbody>'+(rows||'<tr><td class="empty" colspan="7">Sin usuarios.</td></tr>')+'</tbody></table></div></div>'+
+   '<div class="card" style="margin-top:12px"><h2>Sesiones abiertas</h2><div class="tbl"><table><thead><tr><th>Usuario</th><th>Dispositivo</th><th>Inició</th><th>Último uso</th><th></th></tr></thead><tbody>'+srows+'</tbody></table></div><div class="sub" style="margin-top:6px">Al cerrar una sesión, ese dispositivo vuelve a pedir usuario y clave en menos de un minuto.</div></div>';
+}
+document.getElementById('view').addEventListener('input',e=>{
+  const k=e.target.dataset&&e.target.dataset.uf;if(!k||!uForm)return;
+  if(e.target.type==='checkbox')return;
+  uForm[k]=e.target.value;
+});
+document.getElementById('view').addEventListener('change',e=>{
+  const k=e.target.dataset&&e.target.dataset.uf;if(!k||!uForm)return;
+  if(e.target.type==='checkbox'){
+    const v=e.target.value,a=uForm[k]||[];
+    uForm[k]=e.target.checked?a.concat(v):a.filter(x=>x!==v);return;
+  }
+  uForm[k]=e.target.value;
+  if(k==='rol')render();
+});
+document.getElementById('view').addEventListener('click',async e=>{
+  const b=e.target.closest('[data-ua]');if(!b||!canManageUsers())return;
+  const a=b.dataset.ua,id=b.dataset.uid;
+  if(a==='new'){uForm=blankU();uEditId=null;uMsg='';render();return;}
+  if(a==='cancel'){uForm=null;uEditId=null;uMsg='';render();return;}
+  if(a==='save'){await saveUser();return;}
+  if(a==='lfm'){if(!uForm||!isAdmin())return;const m=+b.dataset.m;uForm.licencia=m?addMesesStr(licBase(uForm.licencia),m):'';render();return;}
+  if(a==='edit'){const u=visUsers().find(x=>String(x.id)===id);if(!u)return;uEditId=id;uMsg='';uForm={licencia:u.licencia||'',cuenta:u.cuenta||'main',usuario:u.usuario,nombre:u.nombre||'',clave:'',rol:u.rol||'normal',permiso:u.permiso||'',pestanas:csv(u.pestanas),patentes:csv(u.patentes),chofer:u.chofer||'',activo:u.activo};render();return;}
+  if(a==='renew'){if(!isAdmin())return;try{await api({a:'licSave',id,meses:+b.dataset.m});await loadAuth();render();}catch(er){alert((er&&er.message)||'No se pudo renovar la licencia.');}return;}
+  if(a==='toggle'){
+    try{await api({a:'userToggle',id});await loadAuth();render();}
+    catch(er){alert((er&&er.message)||'No se pudo actualizar el usuario.');}
+    return;
+  }
+  if(a==='kill'){
+    const sid=b.dataset.sid;
+    try{await api({a:'sessKill',sid});if(String(sid)===String(SESSION_ID)){reLogin('Cerraste esta sesión. Volvé a ingresar.');return;}await loadAuth();render();}
+    catch(er){alert('No se pudo cerrar la sesión.');}
+  }
+});
+document.getElementById('vm').addEventListener('click',e=>{const lo=e.target.closest('[data-logout]');if(!lo)return;const v=lo.dataset.logout;if(v==='ask'){logoutAsk=true;renderTabs();}else if(v==='no'){logoutAsk=false;renderTabs();}else{lo.disabled=true;lo.textContent='Saliendo…';logout();}});
+
+const ensureAudit=()=>{};
+/* ---------- exportar ---------- */
+const csvCell=v=>{if(typeof v==='number')v=String(Math.round(v*100)/100).replace('.',',');v=String(v==null?'':v);return /[;"\n\r]/.test(v)?'"'+v.replace(/"/g,'""')+'"':v;};
+const toCsv=rows=>rows.map(r=>r.map(csvCell).join(';')).join('\r\n');
+async function saveFile(filename,data){
+  if(!DL){
+    try{
+      const ext=(filename.split('.').pop()||'').toLowerCase();
+      const mt={pdf:'application/pdf',xlsx:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',csv:'text/csv;charset=utf-8',json:'application/json'}[ext]||'application/octet-stream';
+      const url=URL.createObjectURL(new Blob([data],{type:mt}));
+      const a=document.createElement('a');a.href=url;a.download=filename;document.body.appendChild(a);a.click();a.remove();
+      setTimeout(()=>URL.revokeObjectURL(url),30000);
+    }catch(e){alert('No se pudo descargar el archivo.');}
+    return;
+  }
+  try{await DL.save({filename,data});}
+  catch(e){if(!e||e.code!=='declined')alert('No se pudo descargar el archivo ('+(e&&e.code||'error')+').');}
+}
+/* sheets: [{name, rows:[[...]]}] */
+function exportSheets(base,sheets){
+  if(typeof XLSX!=='undefined'){
+    try{
+      const wb=XLSX.utils.book_new();
+      sheets.forEach(s=>{const ws=XLSX.utils.aoa_to_sheet(s.rows);XLSX.utils.book_append_sheet(wb,ws,s.name.replace(/[\\\/?*\[\]:]/g,' ').slice(0,31));});
+      const out=XLSX.write(wb,{type:'array',bookType:'xlsx'});
+      return saveFile(base+'.xlsx',new Uint8Array(out));
+    }catch(e){}
+  }
+  const parts=sheets.map(s=>(sheets.length>1?[[s.name]].concat(s.rows):s.rows));
+  const text=parts.map(toCsv).join('\r\n\r\n');
+  return saveFile(base+'.csv','﻿'+text);
+}
+function resumenRows(){
+  const head=['Mes','Patente','Viajes','Toneladas','Fletes (importe)','Fletes considerados','Facturado','Cobrado','Pendiente de cobro','Combustible','Litros','Tickets y peajes','Adelantos','Otros gastos','Sueldo chofer','Resultado'];
+  const rows=[head];
+  const ms=months().slice().reverse(),ps=plates();
+  const line=(lab,p,D)=>{const f=fin(D),c=f.c;return [lab,p,c.viajes,c.kilos,c.fletes,f.s.flAdj,c.facts,c.cobrado,c.pend,c.combs,c.litros,c.chofs,c.adels,c.gastos,f.s.sueldo,f.res];};
+  ms.forEach(m=>{ps.forEach(p=>{const D=subset(p,m);if(FIN.some(k=>D[k].length))rows.push(line(mlabel(m),p,D));});if(ps.length>1)rows.push(line(mlabel(m),'TOTAL',subset('',m)));});
+  rows.push(line('TOTAL GENERAL','',subset('','')));
+  return rows;
+}
+function cobrRows(){
+  const rows=[['Fecha','Factura','Cliente','Patente','Vence','Importe','Retenciones','Cobrado','Pendiente']];
+  S.facts.filter(f=>pendOf(f)>0.5).sort((a,b)=>String(a.venc||a.fecha).localeCompare(String(b.venc||b.fecha))).forEach(f=>rows.push([fdate(f.fecha),f.nro||'',f.cliente||'',pOf(f),fdate(f.venc),n(f.monto),n(f.ret),cobradoOf(f),pendOf(f)]));
+  return rows;
+}
+function tableRows(k){
+  const t=T[k],fs=t.fields.filter(f=>f[2]!=='file');
+  const rows=[['Patente'].concat(fs.map(f=>f[1].replace(/\s*\(.*?\)\s*/g,'').trim()))];
+  S[k].slice().sort((a,b)=>String(a.fecha||'').localeCompare(String(b.fecha||''))).forEach(r=>{
+    rows.push([k==='params'?(normP(r.patente)||'Todas'):pOf(r)].concat(fs.filter(f=>f[0]!=='patente').map(f=>{const v=r[f[0]];return f[2]==='number'&&v!==''&&v!=null?n(v):(f[2]==='date'?fdate(v):(v==null?'':v));})));
+  });
+  return rows;
+}
+const TABLE_SHEETS=[['fletes','Fletes'],['facts','Facturas'],['combs','Combustible'],['adels','Adelantos'],['chofs','Tickets y peajes'],['gastos','Otros gastos'],['pagos','Pagos de sueldo'],['venc','Vencimientos'],['params','Porcentajes']];
+function expAll(){exportSheets('control-camion-datos-'+today(),TABLE_SHEETS.map(a=>({name:a[1],rows:tableRows(a[0])})));}
+function expRes(){exportSheets('resumen-mensual-'+today(),[{name:'Resumen mensual',rows:resumenRows()},{name:'Cobranzas pendientes',rows:cobrRows()}]);}
+function expLiq(){
+  const D=subset(filterP,filterM),rows=[['Chofer','Total fletes','% sobre el total','Adelantos','Tickets y peajes','Sueldo','Desc. otros adelantos','Pagado','Saldo']];
+  liqRows(D).forEach(r=>rows.push([r.label,r.s.tf,r.s.com,r.c.adels,r.c.chofs,r.s.sueldo,r.od.desc,r.pagos,r.saldo]));
+  exportSheets('liquidacion-'+(filterM||'todos')+(filterP?'-'+filterP:''),[{name:'Liquidación',rows}]);
+}
+function reciboHtml(ch){
+  const D=subset(filterP,filterM),r=liqRows(D).find(x=>chVal(x.ch)===ch);
+  if(!r)return null;
+  const per=filterM?mlabel(filterM):'Todos los meses',pat=filterP||'Todas las patentes';
+  const det=(arr,f)=>arr.length?'<table class="d"><tbody>'+arr.map(f).join('')+'</tbody></table>':'';
+  const pr=(filterP?paramsFor(filterP,filterM||today().slice(0,7)):null);
+  const tr=(a,b,cls)=>'<tr class="'+(cls||'')+'"><td>'+a+'</td><td class="n">'+b+'</td></tr>';
+  return '<!doctype html><html lang="es"><head><meta charset="utf-8"><title>Recibo '+esc(r.label)+' '+esc(per)+'</title><style>body{font-family:Arial,sans-serif;max-width:720px;margin:24px auto;padding:0 16px;color:#111}h1{font-size:22px;margin:0 0 4px}h3{margin:18px 0 6px;font-size:14px;text-transform:uppercase;letter-spacing:.05em}table{width:100%;border-collapse:collapse}td{padding:6px 4px;border-bottom:1px solid #ddd;font-size:14px}.n{text-align:right;white-space:nowrap}.tot td{font-weight:700;border-top:2px solid #111;font-size:16px}.d td{font-size:12px;color:#444}.firma{display:flex;gap:40px;margin-top:70px}.firma div{flex:1;border-top:1px solid #111;text-align:center;padding-top:6px;font-size:13px}button{margin-bottom:12px;padding:8px 16px}@media print{button{display:none}}</style></head><body><button onclick="window.print()">Imprimir / guardar como PDF</button><h1>Liquidación de sueldo</h1><div>Chofer: <b>'+esc(r.label)+'</b> · Período: <b>'+esc(per)+'</b> · Patente: <b>'+esc(pat)+'</b></div><h3>Cálculo</h3><table>'+
+    tr('Total fletes'+(pr?' ('+pctLabel(pr.pf)+' de fletes + facturado)':''),money(r.s.tf))+tr(pctLabel(r.s.ps)+' del total de fletes',money(r.s.com))+tr('− Adelantos',money(r.c.adels))+det(r.sub.adels,x=>'<tr><td>'+fdate(x.fecha)+' · '+esc(x.concepto||x.transporte||'Adelanto')+'</td><td class="n">'+money(x.monto)+'</td></tr>')+tr('+ Tickets y peajes',money(r.c.chofs))+det(r.sub.chofs,x=>'<tr><td>'+fdate(x.fecha)+' · '+esc((x.tipo||'')+' '+(x.detalle||''))+'</td><td class="n">'+money(x.monto)+'</td></tr>')+tr('= Sueldo',money(r.s.sueldo),'tot')+'</table><h3>Pagos realizados</h3><table>'+
+    (r.sub.pagos.length?r.sub.pagos.map(x=>tr(fdate(x.fecha)+' · '+esc(x.nota||'Pago'),money(x.monto))).join(''):tr('Sin pagos registrados','—'))+tr('Total pagado',money(r.pagos))+tr('Saldo a pagar',money(r.saldo),'tot')+'</table><div class="firma"><div>Firma del chofer</div><div>Firma del titular</div></div></body></html>';
+}
+/* ---------- importar ---------- */
+const nk=s=>String(s==null?'':s).toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'').replace(/\(.*?\)/g,'').replace(/[^a-z0-9]/g,'');
+const ALIAS_EXTRA={cp:['cartadeporte','cartaporte','ncp'],km:['toneladas','tn','tons'],tarifa:['tarifaportonelada','precio'],monto:['importe','total','importetotal'],cliente:['transporte','clienteotransporte'],fecha:['dia'],litros:['lts'],nro:['factura','nfactura','nrofactura']};
+function aliasMap(dest){
+  const t=T[dest],m={};
+  t.fields.forEach(([k,l,ty])=>{if(ty==='file')return;m[nk(k)]=k;m[nk(l)]=k;});
+  Object.entries(ALIAS_EXTRA).forEach(([k,as])=>{if(t.fields.some(f=>f[0]===k))as.forEach(a=>{if(!m[a])m[a]=k;});});
+  if(dest==='facts'){m['importe']='monto';m['importetotal']='monto';}
+  if(dest==='adels'){m['transporte']='transporte';}
+  if(dest==='fletes'){m['cliente']='cliente';m['clientetransporte']='cliente';}
+  return m;
+}
+function parseCSV(text){
+  text=text.replace(/^﻿/,'');
+  const first=text.split(/\r?\n/)[0]||'';
+  const d=[';',',','\t'].sort((a,b)=>first.split(b).length-first.split(a).length)[0];
+  const rows=[];let row=[],cur='',q=false;
+  for(let i=0;i<text.length;i++){
+    const c=text[i];
+    if(q){if(c==='"'){if(text[i+1]==='"'){cur+='"';i++;}else q=false;}else cur+=c;}
+    else if(c==='"')q=true;
+    else if(c===d){row.push(cur);cur='';}
+    else if(c==='\n'){row.push(cur);rows.push(row);row=[];cur='';}
+    else if(c!=='\r')cur+=c;
+  }
+  if(cur!==''||row.length){row.push(cur);rows.push(row);}
+  return rows.filter(r=>r.some(x=>String(x).trim()!==''));
+}
+const iso=(y,m,d)=>y+'-'+pad(m)+'-'+pad(d);
+function parseDate(v){
+  if(v==null||v==='')return '';
+  if(typeof v==='number'){if(v>20000&&v<80000){const dt=new Date(Date.UTC(1899,11,30)+Math.floor(v)*864e5);return iso(dt.getUTCFullYear(),dt.getUTCMonth()+1,dt.getUTCDate());}return '';}
+  const s=String(v).trim();
+  let m=s.match(/^(\d{4})-(\d{1,2})-(\d{1,2})/);if(m)return iso(m[1],+m[2],+m[3]);
+  m=s.match(/^(\d{1,2})[\/\-.](\d{1,2})[\/\-.](\d{2,4})/);if(m){const y=+m[3]<100?2000+ +m[3]:m[3];return iso(y,+m[2],+m[1]);}
+  if(/^\d{5}$/.test(s))return parseDate(+s);
+  return '';
+}
+function parseMonth(v){
+  const s=String(v==null?'':v).trim();
+  let m=s.match(/^(\d{4})-(\d{1,2})$/);if(m)return m[1]+'-'+pad(+m[2]);
+  m=s.match(/^(\d{1,2})[\/\-](\d{4})$/);if(m)return m[2]+'-'+pad(+m[1]);
+  const d=parseDate(v);return d?d.slice(0,7):'';
+}
+function parseNum(v){
+  if(typeof v==='number')return v;
+  let s=String(v==null?'':v).trim().replace(/[$%\s]/g,'');
+  if(!s)return '';
+  if(s.includes(',')&&s.includes('.'))s=s.replace(/\./g,'').replace(',','.');
+  else if(s.includes(','))s=s.replace(',','.');
+  else if(/^\d{1,3}(\.\d{3})+$/.test(s))s=s.replace(/\./g,'');
+  const x=parseFloat(s);return isNaN(x)?'':x;
+}
+function buildImport(dest,grid){
+  const t=T[dest],am=aliasMap(dest);
+  const head=(grid[0]||[]).map(nk),idx=[],unknown=[];
+  head.forEach((h,i)=>{if(am[h])idx.push([i,am[h]]);else if(String(grid[0][i]).trim())unknown.push(String(grid[0][i]).trim());});
+  const keys=[...new Set(idx.map(x=>x[1]))];
+  const rows=[];let skipped=0;
+  grid.slice(1).forEach(g=>{
+    const rec={};
+    t.fields.forEach(([k,l,ty])=>{if(ty==='file')return;rec[k]=Array.isArray(ty)?ty[0]:'';});
+    idx.forEach(([i,k])=>{
+      const ty=t.fields.find(f=>f[0]===k)[2],v=g[i];
+      if(ty==='date')rec[k]=parseDate(v);
+      else if(ty==='month')rec[k]=parseMonth(v);
+      else if(ty==='number')rec[k]=parseNum(v);
+      else if(Array.isArray(ty)){const s=String(v==null?'':v).trim().toLowerCase();rec[k]=ty.find(o=>o.toLowerCase()===s)||ty[0];}
+      else if(ty==='plate'||ty==='plateall')rec[k]=normP(v);
+      else rec[k]=String(v==null?'':v).trim();
+    });
+    if(t.fields.some(f=>f[2]==='plate')&&!rec.patente)rec.patente=defPlate();
+    const bad=!t.req(rec)||(t.fields.some(f=>f[0]==='fecha')&&!rec.fecha)||(t.fields.some(f=>f[2]==='plate')&&!rec.patente);
+    if(bad)skipped++;else rows.push(rec);
+  });
+  return {dest,rows,skipped,unknown,keys};
+}
+function readImportFile(file){
+  const name=(file.name||'').toLowerCase(),fr=new FileReader();
+  const done=grid=>{importPrev=buildImport(impDest,grid);render();};
+  fr.onerror=()=>{alert('No se pudo leer el archivo.');};
+  if(/\.xlsx?$/.test(name)){
+    if(typeof XLSX==='undefined'){alert('No se pudo cargar el lector de Excel. Guardá el archivo como CSV e intentá de nuevo.');return;}
+    fr.onload=()=>{try{const wb=XLSX.read(fr.result,{type:'array'});done(XLSX.utils.sheet_to_json(wb.Sheets[wb.SheetNames[0]],{header:1,raw:true,defval:''}));}catch(e){alert('No se pudo leer el Excel.');}};
+    fr.readAsArrayBuffer(file);
+  }else{
+    fr.onload=()=>{try{done(parseCSV(String(fr.result)));}catch(e){alert('No se pudo leer el CSV.');}};
+    fr.readAsText(file);
+  }
+}
+async function doImport(){
+  if(!importPrev||!importPrev.rows.length)return;
+  if(!writeOk('config'))return;
+  const dest=importPrev.dest,base=Date.now();
+  const rows=importPrev.rows.map((r,i)=>{const o=Object.assign({id:newId()+i,ts:base-i},r);if(dest==='facts')o.cobrada=false;return o;});
+  importPrev=null;
+  if(!DB){rows.slice().reverse().forEach(r=>S[dest].unshift(r));localSave();render();return;}
+  try{if(DB.collection(dest).addMany)await DB.collection(dest).addMany(rows);else for(let i=0;i<rows.length;i+=20)await Promise.all(rows.slice(i,i+20).map(r=>DB.collection(dest).doc(r.id).set(r)));setStatus('Se importaron '+rows.length+' filas.');}
+  catch(e){setStatus('No se pudo importar ('+(e&&e.code||'error')+').');alert('No se pudo importar todo el archivo.');}
+  render();
+}
+function downloadTemplate(){
+  const t=T[impDest];
+  const labels=t.fields.filter(f=>f[2]!=='file').map(f=>f[1]);
+  const ex=t.fields.filter(f=>f[2]!=='file').map(([k,l,ty])=>ty==='date'?'31/12/2026':ty==='month'?'2026-12':ty==='number'?'1234,5':Array.isArray(ty)?ty[0]:ty==='plate'||ty==='plateall'?'AA123BB':'');
+  exportSheets('plantilla-'+impDest,[{name:'Plantilla',rows:[labels,ex]}]);
+}
+/* ---------- patentes ---------- */
+const pat=document.getElementById('pat'),pf=document.getElementById('pf');
+function addPlate(){
+  const v=normP(pat.value);
+  if(!v)return;
+  if(!writeOk('config'))return;
+  if(!plates().includes(v)){S.patentes=(S.patentes||[]).concat(v);saveConfig();}
+  pat.value='';filterP=v;form={};render();
+}
+async function delPlate(p){
+  const recs=[];
+  FIN.concat(['venc']).forEach(k=>S[k].filter(r=>pOf(r)===p).forEach(r=>recs.push([k,r.id])));
+  S.params.filter(r=>normP(r.patente)===p).forEach(r=>recs.push(['params',r.id]));
+  const newPl=(S.patentes||[]).filter(x=>normP(x)!==p);
+  const clearLegacy=normP(S.patente)===p;
+  if(DB){
+    try{
+      await Promise.all(recs.map(([k,id])=>DB.collection(k).doc(id).delete()));
+      await DB.doc('config/main').set({patente:clearLegacy?'':(S.patente||''),patentes:newPl,choferes:S.choferes||[],evitarDup:!!S.evitarDup});
+    }catch(e){setStatus('No se pudo borrar ('+(e&&e.code||'error')+'). Revisá tus permisos.');alert('No se pudo borrar la patente. Puede que tu acceso sea de solo lectura.');return;}
+  }
+  S.patentes=newPl;if(clearLegacy)S.patente='';
+  FIN.concat(['venc']).forEach(k=>{S[k]=S[k].filter(r=>pOf(r)!==p);});
+  S.params=S.params.filter(r=>normP(r.patente)!==p);
+  if(!DB)localSave();
+  filterP='';form={};editId=null;confirmDel=false;render();
+}
+/* ---------- render ---------- */
+const SIMPLE_TABS=['resumen','fletes','facts','combs','adels','chofs','liq'];
+let viewMode='simple';
+try{viewMode=localStorage.getItem('camion-vista')==='completa'?'completa':'simple';}catch(e){}
+function setViewMode(m){
+  viewMode=m;try{localStorage.setItem('camion-vista',m);}catch(e){}
+  if(m==='simple'&&!SIMPLE_TABS.includes(tab)){tab='resumen';form={};editId=null;pendingWarn=null;}
+}
+function renderTabs(){
+  const lim=ME&&ME.rol==='restringido';
+  if(!lim&&viewMode==='simple'&&!SIMPLE_TABS.includes(tab))viewMode='completa';
+  const keys=Object.keys(NAMES).filter(k=>canTab(k)&&(lim||viewMode==='completa'||SIMPLE_TABS.includes(k)));
+  document.getElementById('tabs').innerHTML=keys.map(k=>'<button data-tab="'+k+'" class="'+(k===tab?'on':'')+'">'+NAMES[k]+'</button>').join('');
+  document.getElementById('vm').innerHTML=(lim?'<span></span>':'<span class="vm" role="group" aria-label="Vista"><button type="button" data-vm="simple" class="'+(viewMode==='simple'?'on':'')+'">Vista simple</button><button type="button" data-vm="completa" class="'+(viewMode==='completa'?'on':'')+'">Vista completa</button></span>')+
+    (ME?'<span class="me"><b>'+esc(ME.nombre)+'</b> · '+esc(rolName(ME.rol))+accSel()+(logoutAsk?' ¿Salir? <button type="button" class="mini" data-logout="yes">Sí</button> <button type="button" class="mini" data-logout="no">No</button>':' <button type="button" class="mini" data-logout="ask">Salir</button>')+'</span>':'');
+}
+function render(){
+  refreshLK();
+  const ps=plates();if(filterP&&!ps.includes(filterP))filterP='';
+  const ms=months();
+  if(!monthInit&&ms.length&&(!DB||loadedK.size>=LISTS.length)){filterM=ms[0];monthInit=true;}
+  if(filterM&&!ms.includes(filterM))filterM='';
+  const mt=MONTH_TABS.includes(tab);
+  V=subset(filterP,mt?filterM:'');
+  pf.innerHTML='<option value="">Todas las patentes</option>'+ps.map(p=>'<option'+(p===filterP?' selected':'')+'>'+esc(p)+'</option>').join('');
+  document.getElementById('pdel').style.display=(filterP&&perm('config'))?'':'none';
+  const pc=document.getElementById('pconf');
+  if(confirmDel&&filterP){const D=subset(filterP,'');const nrec=FIN.concat(['venc']).reduce((t,k)=>t+D[k].length,0);pc.innerHTML='<div class="confirm"><span>¿Borrar la patente <b>'+esc(filterP)+'</b>'+(nrec?' y sus <b>'+nrec+'</b> '+(nrec===1?'registro cargado':'registros cargados'):'')+'? No se puede deshacer.</span><button class="mini yes" id="pyes" type="button">Sí, borrar</button><button class="mini" id="pno" type="button">Cancelar</button></div>';}else{confirmDel=false;pc.innerHTML='';}
+  if(!canTab(tab))tab=firstTab();
+  {const adm=perm('config');['pat','padd'].forEach(i=>{const e=document.getElementById(i);if(e)e.style.display=adm?'':'none';});}
+  renderTabs();
+  let html;
+  switch(tab){
+    case 'resumen':html=renderResumen();break;
+    case 'viajes':html=renderViajes();break;
+    case 'cobr':html=renderCobr();break;
+    case 'rent':html=renderRent();break;
+    case 'liq':html=renderLiq();break;
+    case 'param':html=renderParam();break;
+    case 'datos':html=renderDatos();break;
+    case 'usuarios':html=renderUsuarios();break;
+    default:html=renderTab(tab);
+  }
+  document.getElementById('view').innerHTML=(mt?monthBar():'')+html;
+}
+/* ---------- eventos ---------- */
+const view=document.getElementById('view');
+document.getElementById('vm').onclick=e=>{const v=e.target.closest('[data-vm]');if(v){setViewMode(v.dataset.vm);render();}};
+document.getElementById('tabs').onclick=e=>{const b=e.target.closest('[data-tab]');if(b){tab=b.dataset.tab;form={};editId=null;pendingWarn=null;fileMsg='';render();}};
+view.addEventListener('input',e=>{
+  const k=e.target.dataset.k;if(!k)return;form[k]=e.target.value;
+  const t=T[tabKey()];if(t&&t.preview){const p=document.getElementById('prev');if(p)p.innerHTML=t.preview(form);}
+});
+function writeOk(a){if(!canWrite){alert('Tu acceso es de solo lectura.');return false;}if(!perm(a||'edit')){alert('No tenés permiso para hacer esto.');return false;}return true;}
+function submit(){
+  const key=tabKey(),t=T[key];if(!t)return;
+  normalizeForm(t);
+  if(!t.req(form)){alert('Completá los campos obligatorios (los importes y cantidades deben ser mayores a cero).');return;}
+  if(!writeOk(editId?'edit':'add'))return;
+  const rec={};t.fields.forEach(([k])=>{rec[k]=form[k]==null?'':form[k];});
+  if(ME&&ME.chofer&&t.fields.some(f=>f[0]==='chofer'))rec.chofer=ME.chofer;
+  if(t.fields.some(f=>f[2]==='plate')){
+    const p=normP(form.patente)||defPlate();
+    if(ME&&ME.rol!=='admin'&&ME.patentes.length&&!ME.patentes.map(normP).includes(p)){alert('No tenés permiso para cargar en esa patente.');return;}
+    if(!p){alert('Primero agregá una patente (campo "Nueva patente", arriba).');return;}
+    rec.patente=p;
+  }else if(t.fields.some(f=>f[2]==='plateall'))rec.patente=normP(form.patente);
+  if(t.warn){
+    const ws=t.warn(rec,editId||'');
+    const sig=JSON.stringify([key,editId,form]);
+    if(ws.length&&!(pendingWarn&&pendingWarn.sig===sig)){pendingWarn={sig,ws};render();return;}
+  }
+  pendingWarn=null;
+  const list=t.list;
+  if(!rec.foto)delete rec.foto;
+  if(editId){
+    const id=editId;editId=null;form={};
+    const upd=Object.assign({},rec);if(!upd.foto)upd.foto='';
+    if(key==='facts')upd.cobrada=false;
+    dbWrite({local:()=>{const r=S[list].find(x=>String(x.id)===id);if(r)Object.assign(r,upd);},remote:()=>DB.collection(list).doc(id).update(upd)});
+    render();return;
+  }
+  const row=Object.assign({id:newId(),ts:Date.now()},rec);
+  if(key==='facts')row.cobrada=false;
+  {const mm=monthOf(row);if(filterM&&mm&&mm!==filterM&&!months().includes(mm))filterM=mm;}
+  form={};fileMsg='';
+  dbWrite({local:()=>S[list].unshift(row),remote:()=>DB.collection(list).doc(row.id).set(row)});
+  render();
+}
+view.addEventListener('click',e=>{
+  const tg=e.target;
+  const key=tabKey(),t=T[key];
+  const mi=months(),mix=mi.indexOf(filterM);
+  if(tg.id==='mprev'&&mix>=0&&mix<mi.length-1){filterM=mi[mix+1];render();return;}
+  if(tg.id==='mnext'&&mix>0){filterM=mi[mix-1];render();return;}
+  const go=tg.closest('[data-goto]');
+  if(go){if(!canTab(go.dataset.goto))return;tab=go.dataset.goto;if(!SIMPLE_TABS.includes(tab))setViewMode('completa');form={};editId=null;pendingWarn=null;render();return;}
+  const ac=tg.closest('[data-act]');
+  if(ac){
+    const a=ac.dataset.act;
+    if(a==='toggledup'){if(!writeOk('config'))return;S.evitarDup=!S.evitarDup;saveConfig();if(!DB)localSave();render();return;}
+    if(a==='addch'){
+      if(!writeOk('config'))return;
+      const inp=document.getElementById('chn'),v=(inp&&inp.value||'').trim();
+      if(v&&!(S.choferes||[]).includes(v)){S.choferes=(S.choferes||[]).concat(v);saveConfig();}
+      render();return;
+    }
+    if(a==='delch'){if(!writeOk('config'))return;S.choferes=(S.choferes||[]).filter(c=>c!==ac.dataset.ch);saveConfig();render();return;}
+    if(a==='recibo'){showRecibo(ac.dataset.ch);return;}
+    if(a==='expliq'){expLiq();return;}
+    if(a==='exp-res'){expRes();return;}
+    if(a==='exp-all'){expAll();return;}
+    if(a==='tpl'){downloadTemplate();return;}
+    if(a==='doimport'){doImport();return;}
+    if(a==='cancelimport'){importPrev=null;render();return;}
+    if(a==='rmfoto'){form.foto='';fileMsg='';render();return;}
+    return;
+  }
+  if(!t)return;
+  if(tg.id==='cancel'){editId=null;form={};pendingWarn=null;render();return;}
+  const ed=tg.closest('[data-edit]');
+  if(ed){
+    if(!writeOk('edit'))return;
+    const r=S[t.list].find(x=>String(x.id)===ed.dataset.edit);if(!r)return;
+    form=Object.assign({},r);delete form.id;delete form.ts;delete form.cobrada;
+    form.patente=key==='params'?normP(r.patente):(pOf(r)===SIN?'':pOf(r));
+    if(key==='facts'&&r.cobrada&&!n(r.cobrado))form.cobrado=dueOf(r);
+    editId=String(r.id);pendingWarn=null;render();
+    try{if(typeof view.scrollIntoView==='function')view.scrollIntoView({behavior:'smooth',block:'start'});}catch(_){}
+    return;
+  }
+  if(tg.id==='add'){submit();return;}
+  const rp=tg.closest('[data-rep]');
+  if(rp){
+    if(!writeOk('add'))return;
+    const r=S[t.list].find(x=>String(x.id)===rp.dataset.rep);if(!r)return;
+    const row=Object.assign({},r,{id:newId(),ts:Date.now(),fecha:addMonth(r.fecha)});delete row.foto;
+    dbWrite({local:()=>S[t.list].unshift(row),remote:()=>DB.collection(t.list).doc(row.id).set(row)});
+    return;
+  }
+  const d=tg.closest('[data-del]');
+  if(d){
+    if(!writeOk('del'))return;
+    const id=d.dataset.del,list=t.list;
+    dbWrite({local:()=>{S[list]=S[list].filter(r=>String(r.id)!==id);},remote:()=>DB.collection(list).doc(id).delete()});return;
+  }
+  const g=tg.closest('[data-tog]');
+  if(g){
+    if(!writeOk('edit'))return;
+    const id=g.dataset.tog,r=S.facts.find(x=>String(x.id)===id);if(!r)return;
+    const upd=cobroState(r)==='Cobrada'?{cobrado:0,cobrada:false,fcobro:''}:{cobrado:dueOf(r),cobrada:false,fcobro:today()};
+    dbWrite({local:()=>{Object.assign(r,upd);},remote:()=>DB.collection('facts').doc(id).update(upd)});
+  }
+});
+view.addEventListener('change',e=>{
+  const tg=e.target;
+  if(tg.id==='mf'){filterM=tg.value;render();return;}
+  if(tg.id==='cf'){filterC=tg.value;render();return;}
+  if(tg.id==='impdest'){impDest=tg.value;importPrev=null;render();return;}
+  if(tg.id==='impfile'){const f=tg.files&&tg.files[0];if(f)readImportFile(f);return;}
+  if(tg.dataset&&tg.dataset.file){
+    const f=tg.files&&tg.files[0],k=tg.dataset.file;
+    if(!f||!DRIVE)return;
+    if(!writeOk('add'))return;
+    if(f.size>25*1024*1024){fileMsg='El archivo supera los 25 MB.';render();return;}
+    fileMsg='Subiendo a Google Drive…';render();
+    uploadPhoto(f).then(id=>{form[k]=id;fileMsg='';render();}).catch(er=>{fileMsg=driveMsg(er);render();});
+  }
+});
+document.getElementById('padd').onclick=addPlate;
+pat.onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();addPlate();}};
+pf.onchange=()=>{filterP=pf.value;form={};editId=null;pendingWarn=null;confirmDel=false;render();};
+document.getElementById('pdel').onclick=()=>{if(!filterP)return;if(!writeOk('config'))return;confirmDel=true;render();};
+document.getElementById('pconf').addEventListener('click',e=>{
+  if(e.target.id==='pno'){confirmDel=false;render();}
+  if(e.target.id==='pyes'){const p=filterP;if(p)delPlate(p);}
+});
+render();
+initDb();
+</script>
+<script>if('serviceWorker' in navigator){window.addEventListener('load',()=>{navigator.serviceWorker.register('sw.js').catch(()=>{});});}</script>
+</body>
+</html>
