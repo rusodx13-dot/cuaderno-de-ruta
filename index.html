@@ -633,7 +633,7 @@ const T={
   row:r=>[mlabel(r.desde),(r.ps===''||r.ps==null?'—':n(r.ps)+'%'),(r.pf===''||r.pf==null?'—':n(r.pf)+'%')],
   foot:()=>['','','']}
 };
-const NAMES={resumen:'Resumen',fletes:'Fletes',facts:'Facturación',combs:'Combustible',adels:'Adelantos',oadel:'Otros adelantos',chofs:'Tickets y peajes',gastos:'Otros gastos',cobr:'Cobranzas',viajes:'Viajes',rent:'Rentabilidad',liq:'Liquidación',venc:'Vencimientos',param:'Parámetros',datos:'Importar / Exportar',usuarios:'Usuarios'};
+const NAMES={resumen:'Resumen',fletes:'Fletes',facts:'Facturación',combs:'Combustible',adels:'Adelantos',oadel:'Otros adelantos',chofs:'Tickets y peajes',gastos:'Otros gastos',cobr:'Cobranzas',viajes:'Viajes',rent:'Rentabilidad',liq:'Liquidación',venc:'Vencimientos',param:'Parámetros',datos:'Importar / Exportar',usuarios:'Usuarios',admin:'Administración'};
 const MONTH_TABS=['resumen','viajes','rent','liq'];
 const tabKey=()=>tab==='liq'?'pagos':tab==='param'?'params':tab;
 /* ---------- formulario y tabla genéricos ---------- */
@@ -1016,7 +1016,7 @@ function oadelPeriod(ch,m){
 const oadelItem=r=>{const p=oadelPlan(String(r.chofer||''));return p.adv.find(a=>a.id===String(r.id))||null;};
 /* ---------- Usuarios, sesiones y permisos ---------- */
 let CUENTAS=[],ME=null,USERS=[],SESS=[],uForm=null,uEditId=null,uMsg='',SESSION_ID=null;
-const ADMIN_ONLY_TABS=['usuarios'];
+const ADMIN_ONLY_TABS=['usuarios','admin'];
 const hex=b=>[...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,'0')).join('');
 const rndHex=n=>{const a=new Uint8Array(n);crypto.getRandomValues(a);return hex(a);};
 const te=new TextEncoder();
@@ -1085,6 +1085,7 @@ const canManageUsers=()=>!ME||ME.rol==='admin'||ME.rol==='normal';
 const visUsers=()=>isAdmin()?USERS:USERS.filter(u=>u.rol==='restringido'&&(String(u.cuenta||'').trim()||'main')===(ME.cuenta||'main'));
 function canTab(k){
   if(!ME||ME.rol==='admin')return true;
+  if(k==='admin')return false;
   if(k==='usuarios')return ME.rol==='normal';
   if(ME.rol==='normal')return true;
   return ME.pestanas.includes(k);
@@ -1295,6 +1296,106 @@ document.getElementById('view').addEventListener('click',async e=>{
 document.getElementById('vm').addEventListener('click',e=>{const lo=e.target.closest('[data-logout]');if(!lo)return;const v=lo.dataset.logout;if(v==='ask'){logoutAsk=true;renderTabs();}else if(v==='no'){logoutAsk=false;renderTabs();}else{lo.disabled=true;lo.textContent='Saliendo…';logout();}});
 
 const ensureAudit=()=>{};
+const ADMAPI={
+  autoTexto:'Todos los días, de 3 a 4 de la madrugada, el servidor de Google guarda una copia completa de la planilla aunque nadie tenga la app abierta.',
+  hist:async n=>(await api({a:'histGet',n})).items||[],
+  bakList:async()=>{const r=await api({a:'bakList'});return r;},
+  bakNow:async()=>api({a:'bakNow'}),
+  bakAuto:async on=>api({a:'bakAuto',on:!!on})
+};
+
+/* ---------- Administración: panel de licencias, historial de cambios y copias de seguridad (solo administrador) ---------- */
+let ADM={sec:'lic',fil:'todas',hist:null,histBusy:false,histErr:'',hq:'',ha:'',hu:'',hmax:100,bak:null,bakBusy:false,bakErr:'',msg:''};
+const admErr=e=>(e&&e.message)||(e&&e.code)||'error';
+function admEnsureHist(force){
+  if(ADM.histBusy||(ADM.hist&&!force))return;
+  ADM.histBusy=true;ADM.histErr='';
+  ADMAPI.hist(800).then(a=>{ADM.hist=a;}).catch(e=>{ADM.hist=[];ADM.histErr=admErr(e);}).then(()=>{ADM.histBusy=false;if(tab==='admin')render();});
+}
+function admEnsureBak(force){
+  if(ADM.bakBusy||(ADM.bak&&!force))return;
+  ADM.bakBusy=true;ADM.bakErr='';
+  ADMAPI.bakList().then(b=>{ADM.bak=b;}).catch(e=>{ADM.bak={copias:[],auto:false};ADM.bakErr=admErr(e);}).then(()=>{ADM.bakBusy=false;if(tab==='admin')render();});
+}
+function admLic(){
+  const us=USERS.filter(u=>u.rol!=='admin').map(u=>({u,d:licDias(u.licencia)}));
+  const cnt={venc:0,pronto:0,vig:0,sin:0};
+  us.forEach(x=>{if(x.d===null)cnt.sin++;else if(x.d<0)cnt.venc++;else if(x.d<=30)cnt.pronto++;else cnt.vig++;});
+  const cat=x=>x.d===null?'sin':x.d<0?'venc':x.d<=30?'pronto':'vig';
+  const fils=[['todas','Todas ('+us.length+')'],['venc','Vencidas ('+cnt.venc+')'],['pronto','Vencen en 30 días ('+cnt.pronto+')'],['vig','Vigentes ('+cnt.vig+')'],['sin','Sin vencimiento ('+cnt.sin+')']];
+  const lista=us.filter(x=>ADM.fil==='todas'||cat(x)===ADM.fil).sort((a,b)=>(a.d===null)-(b.d===null)||(a.d||0)-(b.d||0));
+  const tiles='<div class="steps">'+[['Vencidas',cnt.venc,'b-bad'],['Vencen en 30 días',cnt.pronto,'b-warn'],['Vigentes',cnt.vig,'b-ok'],['Sin vencimiento',cnt.sin,'b-mut']].map(t=>'<div class="step"><label>'+t[0]+'</label><b>'+t[1]+'</b></div>').join('')+'</div>';
+  const rows=lista.map(({u,d})=>'<tr><td><b>'+esc(u.usuario)+'</b><br><small>'+esc(u.nombre||'')+'</small></td><td><small>'+esc(cuentaNombre(u.cuenta))+'</small></td><td>'+(u.licencia?esc(fmtFecha(u.licencia)):'—')+'</td><td>'+(d===null?'—':d<0?'hace '+(-d)+(d===-1?' día':' días'):d===0?'hoy':d+(d===1?' día':' días'))+'</td><td>'+licBadge(u).split('<br>')[0]+(String(u.activo).toUpperCase()==='NO'?' '+badge('Bloqueado','bad'):'')+'</td><td class="acts">'+LIC_BTNS('renew',u.id)+' <button class="mini" type="button" data-ua="renew" data-uid="'+esc(u.id)+'" data-m="0">Sin vencimiento</button></td></tr>').join('')||'<tr><td class="empty" colspan="6">No hay usuarios en esta categoría.</td></tr>';
+  const rec=(ADM.hist||[]).filter(h=>h.accion==='Licencia').slice(0,8).map(h=>'<tr><td>'+esc(h.ts)+'</td><td>'+esc(h.usuario)+'</td><td>'+esc(String(h.detalle).replace(/^usuarios · /,''))+'</td></tr>').join('')||'<tr><td class="empty" colspan="3">'+(ADM.histBusy?'Cargando…':'Todavía no hay cambios de licencia registrados.')+'</td></tr>';
+  return '<div class="card">'+tiles+'<div class="chks" style="margin-top:4px">'+fils.map(f=>'<button class="mini" type="button" data-adm="fil" data-v="'+f[0]+'" style="'+(ADM.fil===f[0]?'background:#14202B;color:#fff;border-color:#14202B':'')+'">'+esc(f[1])+'</button>').join(' ')+'</div>'+
+    '<div class="tbl"><table><thead><tr><th>Usuario</th><th>Cuenta</th><th>Vence</th><th>Días</th><th>Estado</th><th>Renovar (suma desde el vencimiento vigente o desde hoy)</th></tr></thead><tbody>'+rows+'</tbody></table></div></div>'+
+    '<div class="card" style="margin-top:12px"><h2>Últimas renovaciones y cambios de licencia</h2><div class="tbl"><table><thead><tr><th>Fecha</th><th>Hecho por</th><th>Detalle</th></tr></thead><tbody>'+rec+'</tbody></table></div></div>';
+}
+function admHist(){
+  const h=ADM.hist||[];
+  const acc=[...new Set(h.map(x=>x.accion))].sort(),usr=[...new Set(h.map(x=>x.usuario))].sort();
+  const q=ADM.hq.trim().toLowerCase();
+  const f=h.filter(x=>(!ADM.ha||x.accion===ADM.ha)&&(!ADM.hu||x.usuario===ADM.hu)&&(!q||(x.detalle+' '+x.usuario+' '+x.accion).toLowerCase().includes(q)));
+  const shown=f.slice(0,ADM.hmax);
+  const rows=shown.map(x=>'<tr><td style="white-space:nowrap">'+esc(x.ts)+'</td><td>'+esc(x.usuario)+'</td><td>'+esc(x.accion)+'</td><td>'+esc(x.detalle)+'</td></tr>').join('')||'<tr><td class="empty" colspan="4">'+(ADM.histBusy?'Cargando…':'No hay movimientos con ese filtro.')+'</td></tr>';
+  return '<div class="card"><div class="fields"><div><label for="hq">Buscar</label><input id="hq" data-adm-in="hq" value="'+esc(ADM.hq)+'" placeholder="patente, chofer, usuario…"></div>'+
+    '<div><label for="ha">Acción</label><select id="ha" data-adm-in="ha"><option value="">Todas</option>'+acc.map(a=>'<option'+(ADM.ha===a?' selected':'')+'>'+esc(a)+'</option>').join('')+'</select></div>'+
+    '<div><label for="hu">Usuario</label><select id="hu" data-adm-in="hu"><option value="">Todos</option>'+usr.map(a=>'<option'+(ADM.hu===a?' selected':'')+'>'+esc(a)+'</option>').join('')+'</select></div></div>'+
+    (ADM.histErr?'<div class="warnbox">No se pudo leer el historial: '+esc(ADM.histErr)+'</div>':'')+
+    '<div class="row"><div class="sub">'+f.length+' movimientos'+(h.length>=800?' (se muestran los últimos 800)':'')+'. Registra altas, cambios, borrados, usuarios, licencias, ingresos y copias.</div><button class="mini" type="button" data-adm="hrefresh">'+(ADM.histBusy?'Actualizando…':'Actualizar')+'</button></div>'+
+    '<div class="tbl"><table><thead><tr><th>Fecha</th><th>Usuario</th><th>Acción</th><th>Detalle</th></tr></thead><tbody>'+rows+'</tbody></table></div>'+
+    (f.length>shown.length?'<div><button class="mini" type="button" data-adm="hmore">Ver más</button></div>':'')+'</div>';
+}
+function admBak(){
+  const b=ADM.bak||{copias:[],auto:false};
+  const rows=(b.copias||[]).map(c=>'<tr><td>'+esc(c.fecha||'')+'</td><td>'+esc(c.nombre||'')+'</td><td class="acts"><a class="mini" style="display:inline-flex;align-items:center;text-decoration:none;color:inherit" target="_blank" rel="noopener" href="'+esc(c.url||'#')+'">Abrir</a></td></tr>').join('')||'<tr><td class="empty" colspan="3">'+(ADM.bakBusy?'Cargando…':'Todavía no hay copias.')+'</td></tr>';
+  const ult=b.ultima||((b.copias||[])[0]||{}).fecha||'';
+  return '<div class="card"><div class="row"><div><b>Copia automática:</b> '+(b.auto?badge('Activada','ok'):badge('Desactivada','mut'))+'<div class="sub">'+esc(ADMAPI.autoTexto)+'</div></div>'+
+    '<div style="display:flex;gap:8px;flex-wrap:wrap"><button class="mini" type="button" data-adm="bakauto" '+(ADM.bakBusy?'disabled':'')+'>'+(b.auto?'Desactivar':'Activar')+' copia automática</button><button class="mini" type="button" data-adm="baknow" '+(ADM.bakBusy?'disabled':'')+'>Hacer una copia ahora</button></div></div>'+
+    (ADM.msg?'<div class="warnbox" style="background:#ECFDF5;border-color:#86EFAC;color:#14532D">'+esc(ADM.msg)+'</div>':'')+
+    (ADM.bakErr?'<div class="warnbox">'+esc(ADM.bakErr)+'</div>':'')+
+    '<div class="sub">Última copia: <b>'+(ult?esc(ult):'ninguna todavía')+'</b>. Se guardan las últimas '+(b.max||30)+' copias en tu Drive'+(b.carpeta?' (<a href="'+esc(b.carpeta)+'" target="_blank" rel="noopener">abrir carpeta</a>)':'')+'; las más viejas van a la papelera.</div>'+
+    '<div class="tbl"><table><thead><tr><th>Fecha</th><th>Archivo</th><th></th></tr></thead><tbody>'+rows+'</tbody></table></div>'+
+    '<div class="sub">Para recuperar datos: abrí la copia, copiá la hoja o las filas que necesites y pegalas en la planilla original. Cada copia incluye todos los datos y usuarios de ese momento.</div></div>';
+}
+function renderAdmin(){
+  if(!isAdmin())return '<div class="card">Solo el administrador puede ver esta sección.</div>';
+  const secs=[['lic','Licencias'],['hist','Historial de cambios'],['bak','Copias de seguridad']];
+  if(ADM.sec==='bak')admEnsureBak();else admEnsureHist();
+  const bar='<div class="chks" style="margin:6px 0 10px">'+secs.map(s=>'<button class="mini" type="button" data-adm="sec" data-v="'+s[0]+'" style="'+(ADM.sec===s[0]?'background:#14202B;color:#fff;border-color:#14202B':'')+'">'+s[1]+'</button>').join(' ')+'</div>';
+  return '<h2 style="margin-bottom:4px">Administración</h2>'+bar+(ADM.sec==='lic'?admLic():ADM.sec==='hist'?admHist():admBak());
+}
+document.getElementById('view').addEventListener('input',e=>{
+  const k=e.target.dataset&&e.target.dataset.admIn;if(k!=='hq')return;
+  ADM.hq=e.target.value;ADM.hmax=100;
+  const pos=e.target.selectionStart;render();
+  const el=document.getElementById('hq');if(el){el.focus();try{el.setSelectionRange(pos,pos);}catch(x){}}
+});
+document.getElementById('view').addEventListener('change',e=>{
+  const k=e.target.dataset&&e.target.dataset.admIn;if(!k||k==='hq')return;
+  ADM[k]=e.target.value;ADM.hmax=100;render();
+});
+document.getElementById('view').addEventListener('click',async e=>{
+  const b=e.target.closest('[data-adm]');if(!b||!isAdmin())return;
+  const a=b.dataset.adm;
+  if(a==='sec'){ADM.sec=b.dataset.v;ADM.msg='';render();return;}
+  if(a==='fil'){ADM.fil=b.dataset.v;render();return;}
+  if(a==='hmore'){ADM.hmax+=200;render();return;}
+  if(a==='hrefresh'){ADM.hist=null;render();admEnsureHist(true);return;}
+  if(a==='baknow'){
+    ADM.bakBusy=true;ADM.msg='';ADM.bakErr='';render();
+    try{const r=await ADMAPI.bakNow();ADM.msg='Copia creada: '+(r&&r.nombre||'');ADM.bak=await ADMAPI.bakList();ADM.hist=null;}
+    catch(er){ADM.bakErr='No se pudo hacer la copia: '+admErr(er);}
+    ADM.bakBusy=false;render();return;
+  }
+  if(a==='bakauto'){
+    ADM.bakBusy=true;ADM.msg='';ADM.bakErr='';render();
+    const want=!(ADM.bak&&ADM.bak.auto);
+    try{await ADMAPI.bakAuto(want);ADM.bak=await ADMAPI.bakList();ADM.msg=want?'Copia automática activada.':'Copia automática desactivada.';ADM.hist=null;}
+    catch(er){ADM.bakErr=admErr(er);}
+    ADM.bakBusy=false;render();return;
+  }
+});
 /* ---------- exportar ---------- */
 const csvCell=v=>{if(typeof v==='number')v=String(Math.round(v*100)/100).replace('.',',');v=String(v==null?'':v);return /[;"\n\r]/.test(v)?'"'+v.replace(/"/g,'""')+'"':v;};
 const toCsv=rows=>rows.map(r=>r.map(csvCell).join(';')).join('\r\n');
@@ -1542,6 +1643,7 @@ function render(){
     case 'param':html=renderParam();break;
     case 'datos':html=renderDatos();break;
     case 'usuarios':html=renderUsuarios();break;
+    case 'admin':html=renderAdmin();break;
     default:html=renderTab(tab);
   }
   document.getElementById('view').innerHTML=(mt?monthBar():'')+html;
