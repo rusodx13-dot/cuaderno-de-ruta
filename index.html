@@ -1050,8 +1050,12 @@ function licAviso(){
 }
 function licBlock(msg,wait){
   return new Promise(res=>{
-    const o=overlay('<div class="warnbox" style="margin:10px 0"><b>'+esc(msg||LIC_MSG)+'</b></div><div class="sub" style="margin-bottom:12px">Cuando el administrador renueve tu licencia vas a poder ingresar de nuevo.</div><button class="mini" type="button" id="licgo">Ya renové, volver a ingresar</button>');
-    o.querySelector('#licgo').onclick=()=>{if(wait){closeOverlay();res();}else reLogin();};
+    const draw=()=>{
+      const o=overlay('<div class="warnbox" style="margin:10px 0"><b>'+esc(msg||LIC_MSG)+'</b></div><div class="sub" style="margin-bottom:12px">Cuando renueves tu licencia vas a poder ingresar de nuevo.</div><div style="display:flex;gap:8px;flex-wrap:wrap"><button class="add" type="button" id="licren">Renovar ahora</button><button class="mini" type="button" id="licgo" style="height:46px">Ya renové, volver a ingresar</button></div>');
+      o.querySelector('#licren').onclick=()=>renovarScreen(draw,ME&&ME.usuario);
+      o.querySelector('#licgo').onclick=()=>{if(wait){closeOverlay();res();}else reLogin();};
+    };
+    draw();
   });
 }
 /* volver a la pantalla de ingreso sin recargar la página (recargar dejaba la pantalla en blanco) */
@@ -1208,6 +1212,48 @@ async function termsGate(){
     }
   }finally{termsBusy=false;}
 }
+/* ----- renovar ahora: cotización, plan, importe, datos bancarios y WhatsApp ----- */
+function copiarTxt(txt,btn){
+  const ok=()=>{if(btn){const t=btn.textContent;btn.textContent='¡Copiado!';setTimeout(()=>{btn.textContent=t;},1500);}};
+  const fb=()=>{try{const ta=document.createElement('textarea');ta.value=txt;ta.style.cssText='position:fixed;opacity:0';document.body.appendChild(ta);ta.select();document.execCommand('copy');ta.remove();ok();}catch(e){if(btn)btn.textContent='Copiá a mano';}};
+  try{if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(txt).then(ok,fb);return;}}catch(e){}
+  fb();
+}
+async function renovarScreen(volver,usuario){
+  const ars=v=>'$ '+Math.round(v).toLocaleString('es-AR');
+  const usd=v=>'US$ '+Number(v).toLocaleString('es-AR',{minimumFractionDigits:2,maximumFractionDigits:2});
+  let D=null,sel=1,err='';
+  const draw=()=>{
+    const o=overlay('<h3 style="margin:6px 0 8px;font-size:18px">Renovar licencia</h3><div class="sub">Cargando cotización…</div>');
+    o.firstElementChild.style.maxWidth='520px';
+    if(!D&&!err)return o;
+    const p=D&&D.planes[sel],cuerpo=[];
+    const fila=(l,v,copy)=>'<div style="display:flex;justify-content:space-between;align-items:center;gap:8px;padding:7px 0;border-bottom:1px solid #E3E7EA"><div style="min-width:0"><div class="who" style="font-size:12px">'+esc(l)+'</div><div style="font-weight:600;word-break:break-all">'+esc(v)+'</div></div>'+(copy?'<button class="mini" type="button" data-cp="'+esc(copy)+'">Copiar</button>':'')+'</div>';
+    let html='<h3 style="margin:6px 0 8px;font-size:18px">Renovar licencia</h3>';
+    if(err||!D||!D.tc){
+      html+='<div class="warnbox" style="margin-bottom:10px">'+esc(err||'No pudimos obtener la cotización del dólar en este momento.')+' Escribinos por WhatsApp y te informamos el importe a pagar.</div>';
+    }else{
+      html+='<div class="sub" style="margin-bottom:10px">Dólar billete, tipo vendedor del Banco Nación: <b>'+ars(D.tc)+'</b>'+(D.vieja?' <small>(última cotización disponible)</small>':'')+'</div>'+
+        '<label>Plan a renovar</label><div style="display:grid;gap:8px;margin:6px 0 12px">'+D.planes.map((x,i)=>'<button type="button" data-pl="'+i+'" class="mini" style="height:auto;min-height:48px;padding:8px 14px;text-align:left;display:flex;justify-content:space-between;align-items:center;gap:10px;border-radius:12px;'+(i===sel?'border:2px solid #B45309;background:#FFF7E6':'')+'"><span><b>'+esc(x.nombre)+'</b><br><small>'+usd(x.usd)+'</small></span><b>'+ars(x.ars)+'</b></button>').join('')+'</div>'+
+        '<div style="background:#14202B;color:#fff;border-radius:12px;padding:12px 16px;margin-bottom:12px"><div style="font-size:12px;opacity:.8">Importe a pagar ('+esc(p.nombre)+')</div><div style="font-size:30px;font-weight:700">'+ars(p.ars)+'</div><div style="font-size:12px;opacity:.8">'+usd(p.usd)+' al dólar de hoy. Este importe vale hasta el final del día; si pagás otro día, el importe puede cambiar.</div></div>';
+    }
+    if(D){
+      const g=D.pago;
+      html+='<label>Datos para transferir</label><div style="margin:4px 0 12px">'+(p&&D.tc?fila('Importe',ars(p.ars),String(p.ars)):'')+fila('Banco',g.banco)+fila('Titular',g.titular)+fila('CUIT',g.cuit,g.cuit.replace(/-/g,''))+fila('Cuenta',g.cuenta)+fila('Alias',g.alias,g.alias)+fila('CBU',g.cbu,g.cbu)+'</div>';
+      const txt='Hola, quiero renovar mi licencia de Cuaderno de Ruta.'+(usuario?' Usuario: '+usuario+'.':'')+(p&&D.tc?' Plan: '+p.nombre+'. Importe: '+ars(p.ars)+' ('+usd(p.usd)+' a '+ars(D.tc)+'). ':' ')+'Te envío el comprobante de pago.';
+      html+='<a class="add" id="rwa" target="_blank" rel="noopener" href="https://wa.me/'+g.whatsapp+'?text='+encodeURIComponent(txt)+'" style="display:flex;align-items:center;justify-content:center;text-decoration:none;margin-bottom:6px">Enviar comprobante por WhatsApp</a><div class="sub" style="margin-bottom:10px;text-align:center">WhatsApp '+esc(g.whatsappTxt)+'. Cuando recibamos el comprobante, renovamos tu licencia.</div>';
+    }
+    html+='<button class="mini" type="button" id="rback" style="width:100%;height:44px">Volver</button>';
+    const o2=overlay(html);o2.firstElementChild.style.maxWidth='520px';
+    o2.querySelectorAll('[data-pl]').forEach(b=>{b.onclick=()=>{sel=+b.dataset.pl;draw();};});
+    o2.querySelectorAll('[data-cp]').forEach(b=>{b.onclick=()=>copiarTxt(b.dataset.cp,b);});
+    o2.querySelector('#rback').onclick=()=>{if(volver)volver();else closeOverlay();};
+    return o2;
+  };
+  draw();
+  try{D=await api({a:'tc'});}catch(e){err=(e&&e.message)||'No se pudo consultar la cotización.';}
+  draw();
+}
 const LIC_BTNS=(attr,id)=>[1,3,6,12].map(m=>'<button class="mini" type="button" data-ua="'+attr+'"'+(id?' data-uid="'+esc(id)+'"':'')+' data-m="'+m+'">+'+m+(m===1?' mes':' meses')+'</button>').join(' ');
 /* ----- avisos propios (alert/confirm pueden estar bloqueados en la página publicada) ----- */
 let logoutAsk=false;
@@ -1270,7 +1316,7 @@ function loginScreen(first,msg0){
   return new Promise(resolve=>{
     const draw=(msg)=>{
       const o=overlay('<div class="sub" style="margin-bottom:12px">'+(first?'Primer ingreso: creá el usuario administrador.':'Ingresá con tu usuario y contraseña.')+'</div>'+
-        (msg?'<div class="warnbox" style="margin-bottom:10px">'+esc(msg)+'</div>':'')+
+        (msg?'<div class="warnbox" style="margin-bottom:10px">'+esc(msg)+'</div>':'')+(msg&&/^Licencia vencida/.test(msg)?'<button class="add" id="lren" type="button" style="width:100%;margin-bottom:10px">Renovar ahora</button>':'')+
         '<div style="display:grid;gap:10px"><div><label for="lu">Usuario</label><input id="lu" autocomplete="username" autocapitalize="none" spellcheck="false"></div>'+
         (first?'<div><label for="ln">Tu nombre</label><input id="ln" autocomplete="name"></div>':'')+
         '<div><label for="lp">Contraseña</label><input id="lp" type="password" autocomplete="'+(first?'new-password':'current-password')+'"></div>'+
@@ -1301,6 +1347,7 @@ function loginScreen(first,msg0){
         }catch(e){draw(e&&e.code==='red'?e.message:(e&&e.message)||'No se pudo ingresar.');}
       };
       o.querySelector('#lgo').onclick=go;
+      const lr=o.querySelector('#lren');if(lr)lr.onclick=()=>renovarScreen(()=>draw(msg),(o.querySelector('#lu')||{}).value.trim());
       o.querySelectorAll('input').forEach(i=>{i.onkeydown=ev=>{if(ev.key==='Enter')go();};});
       const f=o.querySelector('#lu');if(f)f.focus();
     };
