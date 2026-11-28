@@ -1233,7 +1233,7 @@ async function renovarScreen(volver,usuario){
     if(err||!D||!D.tc){
       html+='<div class="warnbox" style="margin-bottom:10px">'+esc(err||'No pudimos obtener la cotización del dólar en este momento.')+' Escribinos por WhatsApp y te informamos el importe a pagar.</div>';
     }else{
-      html+='<div class="sub" style="margin-bottom:10px">Dólar billete, tipo vendedor del Banco Nación: <b>'+ars(D.tc)+'</b>'+(D.vieja?' <small>(última cotización disponible)</small>':'')+'</div>'+
+      html+='<div class="sub" style="margin-bottom:10px">Dólar billete, tipo vendedor del Banco Nación'+(D.fecha?' del <b>'+esc(D.fecha)+'</b>':'')+': <b>'+ars(D.tc)+'</b>'+(D.vieja?' <small>(última cotización disponible)</small>':'')+'</div>'+
         '<label>Plan a renovar</label><div style="display:grid;gap:8px;margin:6px 0 12px">'+D.planes.map((x,i)=>'<button type="button" data-pl="'+i+'" class="mini" style="height:auto;min-height:48px;padding:8px 14px;text-align:left;display:flex;justify-content:space-between;align-items:center;gap:10px;border-radius:12px;'+(i===sel?'border:2px solid #B45309;background:#FFF7E6':'')+'"><span><b>'+esc(x.nombre)+'</b><br><small>'+usd(x.usd)+'</small></span><b>'+ars(x.ars)+'</b></button>').join('')+'</div>'+
         '<div style="background:#14202B;color:#fff;border-radius:12px;padding:12px 16px;margin-bottom:12px"><div style="font-size:12px;opacity:.8">Importe a pagar ('+esc(p.nombre)+')</div><div style="font-size:30px;font-weight:700">'+ars(p.ars)+'</div><div style="font-size:12px;opacity:.8">'+usd(p.usd)+' al dólar de hoy. Este importe vale hasta el final del día; si pagás otro día, el importe puede cambiar.</div></div>';
     }
