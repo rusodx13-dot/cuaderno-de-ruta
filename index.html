@@ -223,6 +223,7 @@ async function api(body){
   const code=(j&&j.code)||'script';
   if(code==='sesion'&&!sesionPerdida&&body.a!=='boot'){sesionPerdida=true;setTimeout(()=>reLogin('Tu sesión se cerró. Volvé a ingresar.'),300);}
   if(code==='licencia_vencida'&&body.a!=='login'&&body.a!=='boot'&&!sesionPerdida){sesionPerdida=true;try{licBlock(j&&j.error);}catch(e){}}
+        if(code==='terminos'&&ME&&!termsBusy){ME.terminos='';try{termsGate();}catch(e){}}
   throw {code,message:(j&&j.error)||'El script devolvió un error.'};
 }
 const encCell=(h,v)=>{
@@ -1063,12 +1064,149 @@ async function reLogin(msg){
     LISTS.forEach(k=>{S[k]=[];});S.patentes=[];S.choferes=[];S.patente='';
     const v=document.getElementById('view');if(v)v.innerHTML='';
     await loginScreen(false,msg);
+    await termsGate();
     tab=firstTab();
     setStatus('Leyendo datos…');
     try{await Promise.all(LISTS.map(k=>readColl(k)).concat([readConfig()]));setSynced();}catch(e){setStatus(connMsg(e));}
     if(canManageUsers()){try{await loadAuth();}catch(e){}}
     renderTabs();render();licAviso();
   }finally{reLogging=false;if(typeof sesionPerdida!=='undefined')sesionPerdida=false;}
+}
+/* ----- términos y condiciones: cartel de aceptación (vuelve a aparecer solo si cambian los términos) ----- */
+const TERMS_HTML=`<h3>Términos y condiciones de uso – Cuaderno de Ruta</h3>
+<p>Estos términos regulan el uso de Cuaderno de Ruta, la aplicación de control de gastos, fletes y sueldos de camiones: licencia con vigencia, pago, privacidad y responsabilidades de cada parte.</p>
+<h4>1. Aceptación y definiciones</h4>
+<p>Al crear una cuenta o ingresar a Cuaderno de Ruta, el Usuario acepta estos términos. Si no está de acuerdo, no debe usar la aplicación.</p>
+<ul>
+<li><b>Prestador:</b> Eduardo Gastón Eichmann, dueño y creador de la aplicación, con domicilio en Juana Arana 154, Daireaux, provincia de Buenos Aires; y Magda Elizabeht López, CUIT 27-94666354-4, con domicilio en Las Heras 309, Daireaux, provincia de Buenos Aires, ambos cotitulares de la aplicación (en conjunto, el «Prestador»). Magda Elizabeht López factura y cobra los abonos como monotributista.</li>
+<li><b>Usuario:</b> la persona o empresa que usa la aplicación con una licencia otorgada por el Prestador.</li>
+<li><b>Administrador:</b> quien gestiona las licencias, cuentas y usuarios de la aplicación. Esta función la ejerce el propio Prestador, que además administra la aplicación, los datos y el soporte.</li>
+<li><b>Usuario limitado:</b> persona a la que el Usuario da acceso restringido, por ejemplo un chofer o un empleado administrativo.</li>
+<li><b>Licencia:</b> el derecho de uso de la aplicación durante un período de vigencia determinado.</li>
+</ul>
+<h4>2. El servicio</h4>
+<p>Cuaderno de Ruta es una herramienta de gestión para transportistas. Permite registrar fletes, facturas, combustible, gastos, adelantos, sueldos de choferes, vencimientos y comprobantes, y consultar resúmenes por viaje, por mes y por patente.</p>
+<p>La aplicación es una ayuda de organización. No es un sistema contable ni un sistema de liquidación de sueldos con validez legal:</p>
+<ul>
+<li>Los cálculos de sueldos, descuentos, recibos y resultados son informativos. El Usuario debe verificarlos antes de usarlos para pagar, facturar o presentar información ante terceros.</li>
+<li>La aplicación no reemplaza el asesoramiento de un contador, un abogado laboral ni el cumplimiento de las obligaciones fiscales, laborales y previsionales del Usuario.</li>
+</ul>
+<h4>3. Cuentas, usuarios y licencias</h4>
+<p><b>Licencia.</b> El Prestador otorga al Usuario una licencia personal, no exclusiva e intransferible para usar la aplicación durante el período de vigencia que el Administrador fije para cada usuario. La licencia no transfiere la propiedad de la aplicación ni de su código.</p>
+<p><b>Vigencia y renovación.</b></p>
+<ul>
+<li>El Administrador establece la fecha hasta la cual es válida cada licencia y puede renovarla en cualquier momento.</li>
+<li>La licencia vale hasta el último día de la vigencia, inclusive.</li>
+<li>Al vencer, el Usuario ve el aviso «Licencia vencida. Por favor renovar para seguir teniendo acceso» y no puede ingresar ni usar la aplicación hasta que se renueve.</li>
+<li>Al renovarse, el acceso se restablece con los mismos datos. Los datos no se borran por el solo vencimiento de la licencia (ver punto 8).</li>
+<li>Cuando faltan 7 días o menos, la aplicación puede avisar al Usuario que su licencia está por vencer.</li>
+</ul>
+<p><b>Cuentas y usuarios limitados.</b></p>
+<ul>
+<li>Cada Usuario trabaja con su propia cuenta de datos, separada de las de otros Usuarios.</li>
+<li>El Usuario puede crear usuarios limitados dentro de su cuenta y definir qué pestañas, patentes y acciones tienen habilitadas. No puede crear administradores ni otros usuarios con acceso total.</li>
+<li>El Usuario es responsable de las personas a las que da acceso y de lo que hagan con él.</li>
+<li>Cada cuenta incluye hasta 3 usuarios limitados sin costo adicional. La licencia de un usuario limitado vence junto con la del Usuario que lo creó, y la fija el Administrador. Cada usuario limitado adicional tiene el costo indicado en el punto 4.</li>
+</ul>
+<p><b>Credenciales.</b> Cada persona accede con su usuario y contraseña, que son personales. Debe guardarlas con cuidado y avisar de inmediato si cree que alguien las conoce. El Usuario es responsable por lo que se haga con sus credenciales.</p>
+<h4>4. Precio y pago</h4>
+<ul>
+<li>El precio del abono es de US$ 15 (quince dólares estadounidenses) por mes por cuenta, que se paga en pesos al valor del dólar billete, tipo vendedor, del Banco de la Nación Argentina. El Usuario puede consultar por WhatsApp el importe en pesos antes de pagar, y el importe informado rige hasta el final de ese día. Cada usuario limitado adicional, a partir del cuarto, cuesta US$ 1,99 por mes, o US$ 8 por mes por un paquete de 5 usuarios adicionales.</li>
+<li>El abono se paga por adelantado, por períodos de 1, 3 o 6 meses, mediante transferencia bancaria o billetera virtual. Pagando por adelantado, el total es de US$ 44,46 por 3 meses y de US$ 87,30 por 6 meses. Los pagos se hacen a Magda Elizabeht López, que cobra en nombre del Prestador.</li>
+<li>Al recibir el pago, el Administrador renueva la licencia por el período pagado. Si el Usuario paga antes del vencimiento, el nuevo período se suma a partir de la fecha de vencimiento vigente.</li>
+<li>El Prestador puede actualizar el precio con un aviso previo de 30 días. El nuevo precio rige desde la siguiente renovación.</li>
+<li>Los pagos ya realizados no se reembolsan, salvo error del Prestador o lo que disponga la ley. El servicio incluye una prueba gratuita de 30 días desde la creación de la cuenta. Al terminar la prueba, si el Usuario no paga, la licencia vence y el acceso se bloquea según el punto 3.</li>
+<li>Los comprobantes se emiten según la normativa vigente: Magda Elizabeht López emite la factura como monotributista, en nombre del Prestador.</li>
+</ul>
+<h4>5. Responsabilidades del Usuario y uso aceptable</h4>
+<p>El Usuario se compromete a:</p>
+<ul>
+<li>Cargar información verdadera y mantenerla actualizada. Es responsable de la exactitud de los datos que ingresa, y de los cálculos que de ellos surjan.</li>
+<li>Usar la aplicación solo para la gestión de su actividad y respetando la ley.</li>
+<li>No intentar acceder a datos de otras cuentas, evadir los permisos, ni alterar o copiar el funcionamiento de la aplicación.</li>
+<li>No compartir su usuario y contraseña con personas no autorizadas, ni permitir que terceros usen su licencia.</li>
+<li>No subir contenido ilícito ni archivos que no sean comprobantes relacionados con su actividad.</li>
+<li>Contar con la autorización de choferes y empleados cuyos datos personales cargue (nombre, tareas, pagos), y cumplir con sus obligaciones laborales y fiscales.</li>
+<li>Hacer sus propias copias de la información que considere importante, por ejemplo exportando a Excel.</li>
+</ul>
+<h4>6. Datos personales y privacidad</h4>
+<p><b>Qué datos se tratan.</b> Los datos de acceso (usuario, nombre y contraseña protegida), y la información que el Usuario carga: viajes, facturas, gastos, patentes, nombres de choferes, pagos y fotos de comprobantes.</p>
+<p><b>Dónde se guardan.</b> Los datos se guardan en una planilla de cálculo y una carpeta de archivos de Google administradas por el Prestador en sus propias cuentas de Google. Google actúa como proveedor de la infraestructura y se rige por sus propias condiciones.</p>
+<p><b>Quién puede verlos.</b></p>
+<ul>
+<li>Cada Usuario y sus usuarios limitados ven solo la información de su cuenta y lo que su permiso habilita.</li>
+<li>El Administrador puede acceder y gestionar los datos de todas las cuentas para brindar soporte, renovar licencias y mantener el servicio.</li>
+<li>El Prestador no vende ni cede los datos a terceros, salvo obligación legal o requerimiento de autoridad competente.</li>
+</ul>
+<p><b>Para qué se usan.</b> Para prestar el servicio, dar soporte, administrar licencias y mejorar la aplicación. No se usan para publicidad.</p>
+<p><b>Contraseñas.</b> Se guardan transformadas de forma que el Prestador no puede leerlas. Si el Usuario la olvida, el Administrador puede asignarle una nueva.</p>
+<p><b>Derechos.</b> El titular de los datos personales puede acceder a ellos, rectificarlos, actualizarlos y pedir su supresión, escribiendo a WhatsApp 2314 487470, conforme a la Ley 25.326 de Protección de Datos Personales.</p>
+<p>El titular de los datos personales tiene la facultad de ejercer el derecho de acceso a los mismos en forma gratuita a intervalos no inferiores a seis meses, salvo que se acredite un interés legítimo. La Agencia de Acceso a la Información Pública, en su carácter de Órgano de Control de la Ley 25.326, atiende las denuncias y reclamos por incumplimiento de las normas de protección de datos personales.</p>
+<p><b>Seguridad.</b> El Prestador aplica medidas razonables para proteger los datos, pero ningún sistema es infalible. El Usuario es responsable de custodiar sus credenciales.</p>
+<h4>7. Disponibilidad, soporte y limitación de responsabilidad</h4>
+<p><b>Disponibilidad.</b> El Prestador procura que la aplicación funcione de forma continua, pero no garantiza que esté libre de interrupciones o errores. La aplicación depende de servicios de terceros, como Google y la conexión a internet del Usuario, que escapan al control del Prestador.</p>
+<p><b>Soporte.</b> El Prestador brinda soporte por WhatsApp (2314 487470), de lunes a viernes, con respuesta dentro de las 24 horas hábiles. El soporte consiste en ayudar con el uso de la aplicación y resolver fallas del servicio.</p>
+<p><b>Limitación de responsabilidad.</b> En la medida en que la ley lo permita:</p>
+<ul>
+<li>La aplicación se ofrece «tal como está», como herramienta de ayuda a la gestión.</li>
+<li>El Prestador no responde por decisiones comerciales, laborales o fiscales que el Usuario tome a partir de la información o los cálculos de la aplicación, ni por datos mal cargados.</li>
+<li>El Prestador no responde por pérdidas indirectas, lucro cesante ni daños derivados de interrupciones del servicio, de fallas de Google o de internet, o del uso indebido de credenciales por parte del Usuario.</li>
+<li>Si el Prestador resultara responsable, su responsabilidad se limita al monto abonado por el Usuario en el último mes anterior al hecho, más un mes de servicio sin cargo como compensación.</li>
+</ul>
+<p>Estas limitaciones no se aplican a los casos en que la ley no permita excluir la responsabilidad, por ejemplo por dolo o culpa grave del Prestador.</p>
+<h4>8. Suspensión, terminación y datos</h4>
+<ul>
+<li><b>Por el Usuario:</b> puede dejar de usar la aplicación cuando quiera, sin renovar su licencia. No se devuelven los períodos ya pagados.</li>
+<li><b>Por el Prestador:</b> puede suspender o cancelar el acceso, con aviso previo salvo casos urgentes, si el Usuario incumple estos términos, comparte credenciales, intenta vulnerar la seguridad o usa la aplicación de forma ilícita.</li>
+<li><b>Por falta de pago o vencimiento:</b> al vencer la licencia el acceso se bloquea. El Prestador conserva los datos del Usuario durante 90 días para que pueda renovar y recuperarlos.</li>
+<li><b>Después de ese plazo:</b> el Prestador puede eliminar los datos de la cuenta. Antes, el Usuario puede pedir una copia de su información en formato Excel.</li>
+<li><b>Baja a pedido:</b> si el Usuario pide cerrar su cuenta, el Prestador eliminará sus datos dentro de 30 días, salvo que la ley obligue a conservarlos.</li>
+</ul>
+<h4>9. Propiedad intelectual, cambios, ley aplicable y contacto</h4>
+<p><b>Propiedad intelectual.</b> La aplicación, su diseño, código, nombre, logo e ícono pertenecen al Prestador. El Usuario no puede copiarlos, venderlos ni usarlos para crear un servicio parecido. Los datos que el Usuario carga siguen siendo suyos.</p>
+<p><b>Cambios en estos términos.</b> El Prestador puede modificarlos. Los cambios importantes se avisan con anticipación razonable, mediante un cartel dentro de la aplicación. Para seguir usándola, el Usuario debe aceptar los nuevos términos. Si no está de acuerdo, puede dejar de usarla.</p>
+<p><b>Cambios en la aplicación.</b> El Prestador puede agregar, cambiar o quitar funciones para mejorar el servicio.</p>
+<p><b>Ley aplicable y jurisdicción.</b> Estos términos se rigen por las leyes de la República Argentina. Para cualquier controversia, las partes se someten a los tribunales ordinarios del domicilio del Prestador (Daireaux, provincia de Buenos Aires), renunciando a cualquier otro fuero, salvo que la ley establezca otro competente.</p>
+<p><b>Contacto.</b> Consultas, reclamos y pedidos sobre datos personales: Eduardo Gastón Eichmann (Prestador), WhatsApp 2314 487470.</p>`;
+let termsBusy=false;
+const termsPend=()=>!!(ME&&ME.rol==='normal'&&ME.terminosActual&&ME.terminos!==ME.terminosActual);
+function termsBadge(u){if(u.rol!=='normal')return '';const v=String(u.terminos||'').split('|');return '<br><small>'+(ME&&v[0]===ME.terminosActual?'Términos aceptados '+esc(v[1]||''):'Términos sin aceptar')+'</small>';}
+async function termsSave(){const r=await api({a:'termsAccept'});ME.terminos=ME.terminosActual;return r;}
+function termsScreen(){
+  return new Promise(res=>{
+    const cambio=!!(ME&&ME.terminos);
+    const draw=msg=>{
+      const o=overlay('<style>#tbox h3{font-size:17px;margin:0 0 6px}#tbox h4{font-size:15px;margin:14px 0 4px}#tbox p{margin:6px 0}#tbox ul{margin:6px 0 6px 18px;padding:0}#tbox li{margin:3px 0}</style>'+
+        '<div class="sub" style="margin-bottom:10px">'+(cambio?'Cambiaron los términos y condiciones de uso. Para seguir usando la aplicación tenés que leerlos y aceptarlos.':'Antes de empezar, leé y aceptá los términos y condiciones de uso.')+'</div>'+
+        (msg?'<div class="warnbox" style="margin-bottom:10px">'+esc(msg)+'</div>':'')+
+        '<div id="tbox" style="max-height:46vh;overflow:auto;border:1px solid #D5DADF;border-radius:8px;padding:12px 14px;font-size:14px;line-height:1.45;background:#fff;text-align:left">'+TERMS_HTML+'</div>'+
+        '<label class="chk" style="margin-top:12px;align-items:flex-start"><input type="checkbox" id="tok" style="margin-top:2px"> <span>Leí y acepto los términos y condiciones de uso.</span></label>'+
+        '<div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:12px"><button class="add" id="tgo" type="button" disabled style="opacity:.5">Aceptar y continuar</button><button class="mini" id="tno" type="button">No acepto, salir</button></div>');
+      o.firstElementChild.style.maxWidth='720px';
+      const ck=o.querySelector('#tok'),go=o.querySelector('#tgo');
+      ck.onchange=()=>{go.disabled=!ck.checked;go.style.opacity=ck.checked?'1':'.5';};
+      o.querySelector('#tno').onclick=()=>{closeOverlay();res(false);};
+      go.onclick=async()=>{
+        go.disabled=true;go.textContent='Guardando…';
+        try{await termsSave();closeOverlay();res(true);}
+        catch(e){draw('No se pudo registrar la aceptación: '+((e&&e.message)||'error')+'. Probá de nuevo.');}
+      };
+    };
+    draw('');
+  });
+}
+async function termsGate(){
+  if(termsBusy||!termsPend())return;
+  termsBusy=true;
+  try{
+    while(termsPend()){
+      const ok=await termsScreen();
+      if(ok)return;
+      try{await api({a:'logout'});}catch(e){}
+      TOKEN='';lsSet('camion-tk','');ME=null;SESSION_ID=null;
+      await loginScreen(false,'Para usar la aplicación tenés que aceptar los términos y condiciones.');
+    }
+  }finally{termsBusy=false;}
 }
 const LIC_BTNS=(attr,id)=>[1,3,6,12].map(m=>'<button class="mini" type="button" data-ua="'+attr+'"'+(id?' data-uid="'+esc(id)+'"':'')+' data-m="'+m+'">+'+m+(m===1?' mes':' meses')+'</button>').join(' ');
 /* ----- avisos propios (alert/confirm pueden estar bloqueados en la página publicada) ----- */
@@ -1114,7 +1252,7 @@ const scopePlates=a=>(!ME||ME.rol==='admin'||!ME.patentes.length)?a:a.filter(p=>
 const firstTab=()=>Object.keys(NAMES).find(canTab)||'resumen';
 const rolName=r=>({admin:'Administrador',normal:'Usuario',restringido:'Acceso limitado'}[r]||r);
 function meOf(u){
-  return {id:u.id,usuario:u.usuario,nombre:u.nombre||u.usuario,rol:u.rol||'restringido',permiso:u.permiso||'',pestanas:csv(u.pestanas),patentes:csv(u.patentes),chofer:String(u.chofer||'').trim(),licencia:u.rol==='admin'?'':String(u.licencia||'').trim()};
+  return {id:u.id,usuario:u.usuario,nombre:u.nombre||u.usuario,rol:u.rol||'restringido',permiso:u.permiso||'',pestanas:csv(u.pestanas),patentes:csv(u.patentes),chofer:String(u.chofer||'').trim(),licencia:u.rol==='admin'?'':String(u.licencia||'').trim(),terminos:String(u.terminos||''),terminosActual:String(u.terminosActual||'')};
 }
 /* ----- pantalla de ingreso ----- */
 function overlay(html){
@@ -1169,7 +1307,7 @@ function loginScreen(first,msg0){
     draw(msg0||'');
   });
 }
-async function authGate(boot){await authGate0(boot);licAviso();}
+async function authGate(boot){await authGate0(boot);await termsGate();licAviso();}
 async function authGate0(boot){
   if(!boot.hasUsers){await loginScreen(true);return;}
   if(boot.licVencida){TOKEN='';lsSet('camion-tk','');await loginScreen(false,boot.licMsg||LIC_MSG);return;}
@@ -1231,7 +1369,7 @@ function renderUsuarios(){
   const rows=visUsers().map(u=>{
     const act=String(u.activo).toUpperCase()!=='NO';
     const resumen=u.rol==='admin'?'Todo':(csv(u.pestanas).length?csv(u.pestanas).map(k=>NAMES[k]||k).join(', '):(u.rol==='normal'?'Todas las operativas':'—'));
-    return '<tr><td><b>'+esc(u.usuario)+'</b><br><small>'+esc(u.nombre||'')+'</small></td><td>'+esc(rolName(u.rol))+'</td><td>'+(u.rol==='admin'?'Total':esc(u.permiso||(u.rol==='normal'?'total':'ver')))+'</td><td>'+esc(resumen)+(u.rol==='admin'?'':'<br><small>Cuenta: '+esc(cuentaNombre(u.cuenta))+'</small>')+(csv(u.patentes).length?'<br><small>Patentes: '+esc(csv(u.patentes).join(', '))+'</small>':'')+(u.chofer?'<br><small>Chofer: '+esc(u.chofer)+'</small>':'')+'</td>'+(isAdmin()?'<td>'+licBadge(u)+(u.rol==='admin'?'':'<div style="margin-top:4px"><small>Renovar:</small> '+LIC_BTNS('renew',u.id)+'</div>')+'</td>':'')+'<td>'+(act?badge('Activo','ok'):badge('Bloqueado','bad'))+'</td>'+
+    return '<tr><td><b>'+esc(u.usuario)+'</b><br><small>'+esc(u.nombre||'')+'</small>'+termsBadge(u)+'</td><td>'+esc(rolName(u.rol))+'</td><td>'+(u.rol==='admin'?'Total':esc(u.permiso||(u.rol==='normal'?'total':'ver')))+'</td><td>'+esc(resumen)+(u.rol==='admin'?'':'<br><small>Cuenta: '+esc(cuentaNombre(u.cuenta))+'</small>')+(csv(u.patentes).length?'<br><small>Patentes: '+esc(csv(u.patentes).join(', '))+'</small>':'')+(u.chofer?'<br><small>Chofer: '+esc(u.chofer)+'</small>':'')+'</td>'+(isAdmin()?'<td>'+licBadge(u)+(u.rol==='admin'?'':'<div style="margin-top:4px"><small>Renovar:</small> '+LIC_BTNS('renew',u.id)+'</div>')+'</td>':'')+'<td>'+(act?badge('Activo','ok'):badge('Bloqueado','bad'))+'</td>'+
       '<td class="acts"><button class="mini" data-ua="edit" data-uid="'+esc(u.id)+'">Editar</button> <button class="mini'+(act?' del':'')+'" data-ua="toggle" data-uid="'+esc(u.id)+'">'+(act?'Bloquear':'Activar')+'</button></td></tr>';
   }).join('');
   const ps=formPlates();
