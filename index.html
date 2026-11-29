@@ -1222,12 +1222,15 @@ function copiarTxt(txt,btn){
 async function renovarScreen(volver,usuario){
   const ars=v=>'$ '+Math.round(v).toLocaleString('es-AR');
   const usd=v=>'US$ '+Number(v).toLocaleString('es-AR',{minimumFractionDigits:2,maximumFractionDigits:2});
-  let D=null,sel=1,err='';
+  let D=null,sel=1,err='',ex=0;
+  const r2=v=>Math.round(v*100)/100;
+  const extraMes=n=>{const e=(D&&D.extra)||{usd:1.99,paquete:5,paqueteUsd:8};return r2(Math.floor(n/e.paquete)*e.paqueteUsd+Math.min((n%e.paquete)*e.usd,e.paqueteUsd));};
   const draw=()=>{
     const o=overlay('<h3 style="margin:6px 0 8px;font-size:18px">Renovar licencia</h3><div class="sub">Cargando cotización…</div>');
     o.firstElementChild.style.maxWidth='520px';
     if(!D&&!err)return o;
     const p=D&&D.planes[sel],cuerpo=[];
+    const xu=p?r2(extraMes(ex)*p.meses):0,tU=p?r2(p.usd+xu):0,tA=p&&D.tc?Math.round(tU*D.tc):0;
     const fila=(l,v,copy)=>'<div style="display:flex;justify-content:space-between;align-items:center;gap:8px;padding:7px 0;border-bottom:1px solid #E3E7EA"><div style="min-width:0"><div class="who" style="font-size:12px">'+esc(l)+'</div><div style="font-weight:600;word-break:break-all">'+esc(v)+'</div></div>'+(copy?'<button class="mini" type="button" data-cp="'+esc(copy)+'">Copiar</button>':'')+'</div>';
     let html='<h3 style="margin:6px 0 8px;font-size:18px">Renovar licencia</h3>';
     if(err||!D||!D.tc){
@@ -1235,16 +1238,18 @@ async function renovarScreen(volver,usuario){
     }else{
       html+='<div class="sub" style="margin-bottom:10px">Dólar billete, tipo vendedor del Banco Nación'+(D.fecha?' del <b>'+esc(D.fecha)+'</b>':'')+': <b>'+ars(D.tc)+'</b>'+(D.vieja?' <small>(última cotización disponible)</small>':'')+'</div>'+
         '<label>Plan a renovar</label><div style="display:grid;gap:8px;margin:6px 0 12px">'+D.planes.map((x,i)=>'<button type="button" data-pl="'+i+'" class="mini" style="height:auto;min-height:48px;padding:8px 14px;text-align:left;display:flex;justify-content:space-between;align-items:center;gap:10px;border-radius:12px;'+(i===sel?'border:2px solid #B45309;background:#FFF7E6':'')+'"><span><b>'+esc(x.nombre)+'</b><br><small>'+usd(x.usd)+'</small></span><b>'+ars(x.ars)+'</b></button>').join('')+'</div>'+
-        '<div style="background:#14202B;color:#fff;border-radius:12px;padding:12px 16px;margin-bottom:12px"><div style="font-size:12px;opacity:.8">Importe a pagar ('+esc(p.nombre)+')</div><div style="font-size:30px;font-weight:700">'+ars(p.ars)+'</div><div style="font-size:12px;opacity:.8">'+usd(p.usd)+' al dólar de hoy. Este importe vale hasta el final del día; si pagás otro día, el importe puede cambiar.</div></div>';
+        '<label>Usuarios limitados adicionales</label><div class="sub" style="margin:2px 0 6px">Cada cuenta incluye 3 sin costo. Desde el cuarto: '+usd((D.extra||{}).usd||1.99)+' por mes cada uno, o '+usd((D.extra||{}).paqueteUsd||8)+' por mes por '+((D.extra||{}).paquete||5)+'.</div><div style="display:flex;align-items:center;gap:10px;margin-bottom:12px"><button class="mini" type="button" data-ex="-1" style="width:44px;height:44px;font-size:20px"'+(ex<=0?' disabled':'')+'>−</button><b style="min-width:30px;text-align:center;font-size:18px">'+ex+'</b><button class="mini" type="button" data-ex="1" style="width:44px;height:44px;font-size:20px">+</button><span class="sub">'+(ex?(ex===1?'1 usuario adicional':ex+' usuarios adicionales')+': '+usd(extraMes(ex))+' por mes':'Sin usuarios adicionales')+'</span></div>'+
+        '<div style="background:#14202B;color:#fff;border-radius:12px;padding:12px 16px;margin-bottom:12px"><div style="font-size:12px;opacity:.8">Importe a pagar ('+esc(p.nombre)+(ex?' + '+ex+(ex===1?' usuario adicional':' usuarios adicionales'):'')+')</div><div style="font-size:30px;font-weight:700">'+ars(tA)+'</div><div style="font-size:12px;opacity:.8">'+(ex?usd(p.usd)+' del plan + '+usd(xu)+' de usuarios adicionales ('+p.meses+(p.meses===1?' mes':' meses')+') = ':'')+usd(tU)+' al dólar de hoy. Este importe vale hasta el final del día; si pagás otro día, el importe puede cambiar.</div></div>';
     }
     if(D){
       const g=D.pago;
-      html+='<label>Datos para transferir</label><div style="margin:4px 0 12px">'+(p&&D.tc?fila('Importe',ars(p.ars),String(p.ars)):'')+fila('Banco',g.banco)+fila('Titular',g.titular)+fila('CUIT',g.cuit,g.cuit.replace(/-/g,''))+fila('Cuenta',g.cuenta)+fila('Alias',g.alias,g.alias)+fila('CBU',g.cbu,g.cbu)+'</div>';
-      const txt='Hola, quiero renovar mi licencia de Cuaderno de Ruta.'+(usuario?' Usuario: '+usuario+'.':'')+(p&&D.tc?' Plan: '+p.nombre+'. Importe: '+ars(p.ars)+' ('+usd(p.usd)+' a '+ars(D.tc)+'). ':' ')+'Te envío el comprobante de pago.';
+      html+='<label>Datos para transferir</label><div style="margin:4px 0 12px">'+(p&&D.tc?fila('Importe',ars(tA),String(tA)):'')+fila('Banco',g.banco)+fila('Titular',g.titular)+fila('CUIT',g.cuit,g.cuit.replace(/-/g,''))+fila('Cuenta',g.cuenta)+fila('Alias',g.alias,g.alias)+fila('CBU',g.cbu,g.cbu)+'</div>';
+      const txt='Hola, quiero renovar mi licencia de Cuaderno de Ruta.'+(usuario?' Usuario: '+usuario+'.':'')+(p&&D.tc?' Plan: '+p.nombre+(ex?' con '+ex+(ex===1?' usuario adicional':' usuarios adicionales'):'')+'. Importe: '+ars(tA)+' ('+usd(tU)+' a '+ars(D.tc)+'). ':' ')+'Te envío el comprobante de pago.';
       html+='<a class="add" id="rwa" target="_blank" rel="noopener" href="https://wa.me/'+g.whatsapp+'?text='+encodeURIComponent(txt)+'" style="display:flex;align-items:center;justify-content:center;text-decoration:none;margin-bottom:6px">Enviar comprobante por WhatsApp</a><div class="sub" style="margin-bottom:10px;text-align:center">WhatsApp '+esc(g.whatsappTxt)+'. Cuando recibamos el comprobante, renovamos tu licencia.</div>';
     }
     html+='<button class="mini" type="button" id="rback" style="width:100%;height:44px">Volver</button>';
     const o2=overlay(html);o2.firstElementChild.style.maxWidth='520px';
+    o2.querySelectorAll('[data-ex]').forEach(b=>{b.onclick=()=>{ex=Math.max(0,Math.min(50,ex+(+b.dataset.ex)));draw();};});
     o2.querySelectorAll('[data-pl]').forEach(b=>{b.onclick=()=>{sel=+b.dataset.pl;draw();};});
     o2.querySelectorAll('[data-cp]').forEach(b=>{b.onclick=()=>copiarTxt(b.dataset.cp,b);});
     o2.querySelector('#rback').onclick=()=>{if(volver)volver();else closeOverlay();};
