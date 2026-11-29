@@ -1415,6 +1415,7 @@ async function saveUser(){
 /* ----- panel de administración ----- */
 const UTABS=()=>Object.keys(NAMES).filter(k=>!ADMIN_ONLY_TABS.includes(k));
 function blankU(){return {licencia:'',cuenta:'nueva',usuario:'',nombre:'',clave:'',rol:isAdmin()?'normal':'restringido',permiso:'',pestanas:[],patentes:[],chofer:'',activo:'SI'};}
+let sesMax=10;
 function renderUsuarios(){
   if(!canManageUsers())return '<div class="card">Solo el administrador o un usuario normal pueden ver esta sección.</div>';
   const f=uForm||null;
@@ -1444,10 +1445,11 @@ function renderUsuarios(){
   }else form='<div style="margin:8px 0"><button class="mini" data-ua="new" type="button">+ Nuevo usuario</button></div>';
   const visIds=new Set(visUsers().map(u=>String(u.id)));
   const vivas=SESS.filter(s=>visIds.has(String(s.usuarioId))&&String(s.activa).toUpperCase()!=='NO'&&String(s.vence)>nowStr()).sort((a,b)=>String(b.ultimo).localeCompare(String(a.ultimo)));
-  const srows=vivas.map(s=>'<tr><td><b>'+esc(s.usuario)+'</b>'+(String(s.id)===String(SESSION_ID)?' <small>(esta)</small>':'')+'</td><td>'+esc(s.dispositivo||'')+'</td><td>'+esc(s.inicio||'')+'</td><td>'+esc(s.ultimo||'')+'</td><td class="acts"><button class="mini del" data-ua="kill" data-sid="'+esc(s.id)+'">Cerrar</button></td></tr>').join('')||'<tr><td class="empty" colspan="5">No hay sesiones abiertas.</td></tr>';
+  const srowsAll=vivas.slice(0,sesMax);
+  const srows=srowsAll.map(s=>'<tr><td><b>'+esc(s.usuario)+'</b>'+(String(s.id)===String(SESSION_ID)?' <small>(esta)</small>':'')+'</td><td>'+esc(s.dispositivo||'')+'</td><td>'+esc(s.inicio||'')+'</td><td>'+esc(s.ultimo||'')+'</td><td class="acts"><button class="mini del" data-ua="kill" data-sid="'+esc(s.id)+'">Cerrar</button></td></tr>').join('')||'<tr><td class="empty" colspan="5">No hay sesiones abiertas.</td></tr>';
   return '<h2 style="margin-bottom:10px">Usuarios</h2>'+(isAdmin()?'':'<div class="sub" style="margin-bottom:8px">Podés crear y administrar usuarios de acceso limitado. Solo ven y modifican lo que vos les habilites.</div>')+form+
    '<div class="card"><h2>Usuarios cargados</h2><div class="tbl"><table><thead><tr><th>Usuario</th><th>Categoría</th><th>Permiso</th><th>Acceso</th>'+(isAdmin()?'<th>Licencia</th>':'')+'<th>Estado</th><th></th></tr></thead><tbody>'+(rows||'<tr><td class="empty" colspan="7">Sin usuarios.</td></tr>')+'</tbody></table></div></div>'+
-   '<div class="card" style="margin-top:12px"><h2>Sesiones abiertas</h2><div class="tbl"><table><thead><tr><th>Usuario</th><th>Dispositivo</th><th>Inició</th><th>Último uso</th><th></th></tr></thead><tbody>'+srows+'</tbody></table></div><div class="sub" style="margin-top:6px">Al cerrar una sesión, ese dispositivo vuelve a pedir usuario y clave en menos de un minuto.</div></div>';
+   '<div class="card" style="margin-top:12px"><h2>Sesiones abiertas</h2><div class="tbl"><table><thead><tr><th>Usuario</th><th>Dispositivo</th><th>Inició</th><th>Último uso</th><th></th></tr></thead><tbody>'+srows+'</tbody></table></div>'+(vivas.length>sesMax?'<div class="row" style="margin-top:8px"><span class="sub">Mostrando las últimas '+sesMax+' de '+vivas.length+' sesiones abiertas.</span><button class="mini" type="button" data-ua="sesmas">Ver más</button></div>':(sesMax>10&&vivas.length>10?'<div class="row" style="margin-top:8px"><span class="sub">Mostrando las '+vivas.length+' sesiones abiertas.</span><button class="mini" type="button" data-ua="sesmenos">Ver menos</button></div>':''))+'<div class="sub" style="margin-top:6px">Al cerrar una sesión, ese dispositivo vuelve a pedir usuario y clave en menos de un minuto.</div></div>';
 }
 document.getElementById('view').addEventListener('input',e=>{
   const k=e.target.dataset&&e.target.dataset.uf;if(!k||!uForm)return;
@@ -1477,6 +1479,8 @@ document.getElementById('view').addEventListener('click',async e=>{
     catch(er){alert((er&&er.message)||'No se pudo actualizar el usuario.');}
     return;
   }
+  if(a==='sesmas'){sesMax+=20;render();return;}
+  if(a==='sesmenos'){sesMax=10;render();return;}
   if(a==='kill'){
     const sid=b.dataset.sid;
     try{await api({a:'sessKill',sid});if(String(sid)===String(SESSION_ID)){reLogin('Cerraste esta sesión. Volvé a ingresar.');return;}await loadAuth();render();}
