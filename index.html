@@ -635,7 +635,7 @@ const T={
   foot:()=>['','','']}
 };
 const NAMES={resumen:'Resumen',fletes:'Fletes',facts:'Facturación',combs:'Combustible',adels:'Adelantos',oadel:'Otros adelantos',chofs:'Tickets y peajes',gastos:'Otros gastos',cobr:'Cobranzas',viajes:'Viajes',rent:'Rentabilidad',liq:'Liquidación',venc:'Vencimientos',param:'Parámetros',datos:'Importar / Exportar',usuarios:'Usuarios',admin:'Administración'};
-const MONTH_TABS=['resumen','viajes','rent','liq'];
+const MONTH_TABS=['resumen','viajes','rent','liq','fletes','facts','combs','adels','chofs','gastos','cobr'];   // pestañas que muestran solo el mes elegido
 const tabKey=()=>tab==='liq'?'pagos':tab==='param'?'params':tab;
 /* ---------- formulario y tabla genéricos ---------- */
 const fkeys=t=>t.fields.map(f=>f[0]);
@@ -799,7 +799,7 @@ function renderViajes(){
 const BK=['Al día','1–30 días','31–60 días','61–90 días','Más de 90 días'];
 const bkOf=a=>a<=0?0:a<=30?1:a<=60?2:a<=90?3:4;
 function renderCobr(){
-  const D=subset(filterP,'');
+  const D=subset(filterP,filterM);
   const pend=D.facts.filter(f=>pendOf(f)>0.5);
   const age=f=>-daysTo(f.venc||f.fecha);
   const tot=[0,0,0,0,0],cnt=[0,0,0,0,0],cli={};
@@ -808,7 +808,7 @@ function renderCobr(){
   const tiles='<div class="kpis">'+BK.map((l,i)=>'<div class="kpi"><i style="background:'+['#16A34A','#CA8A04','#EA580C','#DC2626','#7F1D1D'][i]+'"></i><label>'+l+'</label><b>'+money(tot[i])+'</b><span>'+cnt[i]+(cnt[i]===1?' factura':' facturas')+'</span></div>').join('')+'</div>';
   const crow=Object.entries(cli).sort((a,b)=>b[1].t-a[1].t).map(([c,o])=>'<tr><td><b>'+esc(c)+'</b></td><td class="num">'+o.n+'</td><td class="num"><b>'+money(o.t)+'</b></td>'+o.b.map(v=>'<td class="num">'+(v?money(v):'—')+'</td>').join('')+'</tr>').join('');
   const drow=pend.slice().sort((a,b)=>age(b)-age(a)).map(f=>{const a=age(f),b=bkOf(a);return '<tr><td>'+fdate(f.fecha)+'</td><td>'+esc(f.nro||'—')+'</td><td>'+esc(f.cliente||'—')+'</td><td>'+esc(pOf(f))+'</td><td>'+(f.venc?fdate(f.venc):'—')+'</td><td>'+badge(a<=0?'Al día':a+' días',cls[b])+'</td><td class="num">'+money(f.monto)+'</td><td class="num">'+money(cobradoOf(f))+'</td><td class="num"><b>'+money(pendOf(f))+'</b></td></tr>';}).join('');
-  return '<h2 style="margin-bottom:10px">Cobranzas pendientes · '+(filterP?esc(filterP):'Todas las patentes')+'</h2><div class="sub" style="margin-bottom:10px">La antigüedad se cuenta desde el vencimiento; si la factura no tiene vencimiento, desde la fecha de emisión. Pendiente = importe − retenciones − cobrado.</div>'+tiles+
+  return '<h2 style="margin-bottom:10px">Cobranzas pendientes · '+(filterP?esc(filterP):'Todas las patentes')+' · '+(filterM?mlabel(filterM)+' (facturas de ese mes)':'Todos los meses')+'</h2><div class="sub" style="margin-bottom:10px">La antigüedad se cuenta desde el vencimiento; si la factura no tiene vencimiento, desde la fecha de emisión. Pendiente = importe − retenciones − cobrado.</div>'+tiles+
    '<div class="card" style="margin-top:12px"><h2>Por cliente</h2><div class="tbl"><table><thead><tr><th>Cliente</th><th class="num">Facturas</th><th class="num">Pendiente</th>'+BK.map(l=>'<th class="num">'+l+'</th>').join('')+'</tr></thead><tbody>'+(crow||'<tr><td class="empty" colspan="8">No hay cobranzas pendientes.</td></tr>')+'</tbody></table></div></div>'+
    '<div class="card" style="margin-top:12px"><h2>Detalle de facturas pendientes</h2><div class="tbl"><table><thead><tr><th>Fecha</th><th>Factura</th><th>Cliente</th><th>Patente</th><th>Vence</th><th>Antigüedad</th><th class="num">Importe</th><th class="num">Cobrado</th><th class="num">Pendiente</th></tr></thead><tbody>'+(drow||'<tr><td class="empty" colspan="9">No hay facturas pendientes.</td></tr>')+'</tbody></table></div></div>';
 }
@@ -1881,7 +1881,7 @@ function submit(){
   }
   const row=Object.assign({id:newId(),ts:Date.now()},rec);
   if(key==='facts')row.cobrada=false;
-  {const mm=monthOf(row);if(filterM&&mm&&mm!==filterM&&!months().includes(mm))filterM=mm;}
+  {const mm=monthOf(row);if(filterM&&/^\d{4}-\d{2}$/.test(mm)&&mm!==filterM){filterM=mm;toast('Se cargó en '+mlabel(mm)+': ahora ves ese mes.');}}
   form={};fileMsg='';
   dbWrite({local:()=>S[list].unshift(row),remote:()=>DB.collection(list).doc(row.id).set(row)});
   render();
@@ -1935,6 +1935,7 @@ view.addEventListener('click',e=>{
     const r=S[t.list].find(x=>String(x.id)===rp.dataset.rep);if(!r)return;
     const row=Object.assign({},r,{id:newId(),ts:Date.now(),fecha:addMonth(r.fecha)});delete row.foto;
     dbWrite({local:()=>S[t.list].unshift(row),remote:()=>DB.collection(t.list).doc(row.id).set(row)});
+    if(/^\d{4}-\d{2}$/.test(monthOf(row)))toast('Copiado a '+mlabel(monthOf(row))+'.');
     return;
   }
   const d=tg.closest('[data-del]');
